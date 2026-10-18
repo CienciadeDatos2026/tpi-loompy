@@ -8,10 +8,26 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Datasets pesados (subir a data/ solo si son livianos, sino .gitignore o link en README)
+# Datos pesados / artefactos de pipeline (no versionar)
+data/0-raw/**
+data/1-bronze/**
+data/2-silver/**
+data/3-gold/**
+!data/**/.gitkeep
+!data/README.md
+
 *.csv
+*.parquet
+*.db
+*.sqlite
 !data/sample_*.csv
+
+# Artefactos pesados de modelos / índices (sí versionar .gitkeep)
+artifacts/**
+!artifacts/.gitkeep
+!artifacts/**/.gitkeep
 
 # OS / editores
 .DS_Store
 .vscode/
+.idea/
