@@ -103,6 +103,16 @@ Fuentes del paquete que planeamos usar y el grano que pedimos en Gold:
 
 **Fuentes que probablemente no prioricamos** para esta situación: campañas de marketing, navegación genérica de usuarios, red NEA, plan de obras NEA, emprendimientos en pozo (salvo que aparezca solapamiento con captaciones de unidades terminadas en CABA).
 
+### Fuentes externas opcionales (enriquecimiento geoespacial para Silver / Gold)
+
+Para enriquecer la tasación en CABA más allá de los atributos intrínsecos del inmueble, se prevé incorporar las siguientes fuentes públicas gratuitas vía API / Open Data del Gobierno de la Ciudad (BA Data):
+
+| Fuente Externa | Endpoint / Acceso | Datos que aporta | Feature a derivar en Gold |
+| --- | --- | --- | --- |
+| **Bocas y Estaciones de Subte** | API CKAN GCBA (`subte-estaciones` / `bocas-de-subte`) en GeoJSON/CSV | Coordenadas precisas (`lat`/`lon`) de cada boca y estación por línea | Distancia mínima (metros) a la estación más cercana y cantidad de bocas en radio caminable (< 500m). |
+| **Espacios Verdes Públicos** | API CKAN GCBA / Catastro (`espacios-verdes`) en GeoJSON/SHP | Ubicación, tipo (parque, plaza) y superficie en m² de áreas verdes | Distancia a parque de gran escala (> 10.000 m²) y superficie verde disponible en radio de 400m. |
+| **Mapa del Delito de la Ciudad** | Portal BA Data (`delitos`) en CSV/GeoJSON georreferenciado | Registro de delitos por tipo, comuna y coordenadas | Tasa o índice de siniestralidad zonal previo a la fecha de captación (cálculo point-in-time). |
+
 **Tabla Gold objetivo (borrador):** `gold_captaciones_pricing_caba` - una fila por captación con features del inmueble + comparables agregados de barrio + etiquetas (`precio_pedido_dueno`, `tasacion_inmobiliaria`, `precio_publicacion`, `precio_cierre` si existe) y marcas temporales para splits point-in-time.
 
 ---
