@@ -98,6 +98,25 @@ Recorte de Gold: CABA, venta, Departamento, PH y Casa. Etiqueta: USD por m² de 
 
 ## Cómo ejecutar
 
+### Opción A: Con Docker (un solo comando)
+
+1. *(Opcional)* Copiar `.env.example` a `.env` y completar `GROQ_API_KEY`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Levantar el contenedor:
+   ```bash
+   docker compose up --build
+   ```
+   - La aplicación queda disponible en `http://localhost:8501`.
+   - Si están solo los artefactos versionados (`gold.duckdb` y `artifacts/`), el contenedor hidrata automáticamente los `.parquet` requeridos y levanta en segundos.
+   - Para forzar la reconstrucción completa del pipeline desde `data/0-raw/`:
+     ```bash
+     RUN_PIPELINE=1 docker compose up --build
+     ```
+
+### Opción B: Ejecución local (sin Docker)
+
 1. Crear el entorno e instalar:
    ```powershell
    python -m venv .venv

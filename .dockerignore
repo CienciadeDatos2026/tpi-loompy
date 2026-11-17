@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+.env
+*.rar
+.DS_Store
+data/0-raw
+data/1-bronze
+data/2-silver
+data/3-gold/_staging
