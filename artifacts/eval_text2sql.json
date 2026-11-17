@@ -1,0 +1,47 @@
+[
+  {
+    "id": "mediana_palermo",
+    "pregunta": "¿Cuál es la mediana de USD por m2 de departamentos en Palermo?",
+    "ejecuto": true,
+    "filas": 1,
+    "menciona_tabla": true,
+    "origen": "modelo",
+    "error": null
+  },
+  {
+    "id": "pedido_vs_tasacion",
+    "pregunta": "¿En qué barrios el precio pedido por el dueño supera a la tasación en más de un 20%?",
+    "ejecuto": true,
+    "filas": 56,
+    "menciona_tabla": true,
+    "origen": "modelo",
+    "error": null
+  },
+  {
+    "id": "pedido_vs_cierre",
+    "pregunta": "¿Cuánto se desvía el precio pedido por el dueño respecto del precio de cierre, por barrio y tipología?",
+    "ejecuto": true,
+    "filas": 144,
+    "menciona_tabla": true,
+    "origen": "modelo",
+    "error": null
+  },
+  {
+    "id": "reserva_vs_pedido",
+    "pregunta": "¿Las captaciones cuyo precio publicado quedó por debajo del pedido del dueño reservaron antes?",
+    "ejecuto": true,
+    "filas": 2,
+    "menciona_tabla": true,
+    "origen": "modelo",
+    "error": null
+  },
+  {
+    "id": "conteo_tipologia",
+    "pregunta": "¿Cuántas captaciones de CABA hay por tipología?",
+    "ejecuto": true,
+    "filas": 3,
+    "menciona_tabla": true,
+    "origen": "modelo",
+    "error": null
+  }
+]

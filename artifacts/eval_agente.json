@@ -1,0 +1,32 @@
+[
+  {
+    "pregunta": "Si mañana captamos un 3 ambientes en Palermo de 75 m², ¿qué precio deberíamos sugerir?",
+    "esperada": "sugerir_precio",
+    "uso_esperada": true,
+    "herramientas": [
+      "sugerir_precio"
+    ],
+    "origen": "agente",
+    "responde": true
+  },
+  {
+    "pregunta": "¿En qué barrios el pedido del dueño supera a la tasación en más de un 20%?",
+    "esperada": "consultar_sql",
+    "uso_esperada": true,
+    "herramientas": [
+      "consultar_sql"
+    ],
+    "origen": "agente",
+    "responde": true
+  },
+  {
+    "pregunta": "¿Qué datos no se pueden usar al tasar?",
+    "esperada": "consultar_manual",
+    "uso_esperada": true,
+    "herramientas": [
+      "consultar_manual"
+    ],
+    "origen": "agente",
+    "responde": true
+  }
+]

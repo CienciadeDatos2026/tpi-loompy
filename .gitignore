@@ -1,0 +1,5 @@
+/.venv
+.env
+*.parquet
+/data/0-raw
+*.rar

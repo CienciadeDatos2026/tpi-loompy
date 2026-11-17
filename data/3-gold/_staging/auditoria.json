@@ -1,0 +1,95 @@
+{
+  "patron": "Audit-Write-Audit-Publish",
+  "referencia": "Konieczny, Data Engineering Design Patterns, capítulo 9",
+  "generado_en": "2026-11-10T20:02:52.417897+00:00",
+  "externos": {
+    "cotizacion": "cache",
+    "subte": "cache",
+    "verdes": "cache",
+    "delitos": "cache"
+  },
+  "umbrales_tasacion_usd_m2": {
+    "p01": 949.6238473616474,
+    "p99": 5731.325903467223
+  },
+  "umbrales_mercado_usd_m2": {
+    "p01": 584.489575844716,
+    "p99": 6792.770115915053
+  },
+  "tasa_duplicados_avisos": 0.1260449749936115,
+  "auditoria_filas": {
+    "en_alcance": 104054,
+    "pasan": 74804,
+    "cuarentena": 29250,
+    "por_motivo": {
+      "sin_superficie_usable": 21662,
+      "tasacion_invalida": 6248,
+      "barrio_vacio": 6214,
+      "usd_m2_fuera_de_rango": 1528,
+      "cubierta_mayor_que_total": 465
+    }
+  },
+  "auditoria_dataset": [
+    {
+      "control": "sin_id_captacion_duplicado",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "sin_filas_fuera_de_caba",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "tipologia_en_alcance",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "tasa_nulos_etiqueta",
+      "valor": 0.0,
+      "umbral": 0.02,
+      "pasa": true
+    },
+    {
+      "control": "tasa_duplicados_avisos",
+      "valor": 0.126045,
+      "umbral": 0.45,
+      "pasa": true
+    },
+    {
+      "control": "minimo_de_filas",
+      "valor": 74804,
+      "umbral": 1000,
+      "pasa": true
+    }
+  ],
+  "barrios_sin_delito": [
+    "Abasto",
+    "Barrio Norte",
+    "Catalinas",
+    "Centro / Microcentro",
+    "Congreso",
+    "Distrito Audiovisual",
+    "Once",
+    "Parque Centenario",
+    "Pompeya",
+    "Tribunales"
+  ],
+  "conteos": {
+    "silver_avisos": 1205245,
+    "mercado_dedup": 95761,
+    "captaciones": 476175,
+    "gold": 74804,
+    "cuarentena": 29250,
+    "fuera_de_alcance": 372121,
+    "sin_aviso": 0,
+    "desenlace": 74804,
+    "fragmentos": 11
+  },
+  "publicado": false,
+  "motivo_no_publica": null
+}
