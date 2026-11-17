@@ -10,7 +10,12 @@ if str(RAIZ) not in sys.path:
 
 from app.estilo import CSS, LOGO
 
-st.set_page_config(page_title="LoomPy", page_icon=str(LOGO) if LOGO.exists() else "⌂", layout="wide")
+st.set_page_config(
+    page_title="LoomPy",
+    page_icon=str(LOGO) if LOGO.exists() else "⌂",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 if LOGO.exists():
     st.logo(str(LOGO), size="large")
 st.markdown(CSS, unsafe_allow_html=True)

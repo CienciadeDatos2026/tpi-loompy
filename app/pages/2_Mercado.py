@@ -9,7 +9,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from app.estilo import CREMA, ROJO, aplicar, miles
+from app.estilo import CREMA, NEGRO, ROJO, aplicar, miles
 from src.config import PUBLISHED
 
 aplicar(
@@ -35,11 +35,11 @@ ax.set_facecolor("#ffffff")
 ax.barh(vista["barrio"], vista["usd_m2_mediana"], color=ROJO, height=0.72)
 ax.set_xlim(0, vista["usd_m2_mediana"].max() * 1.08)
 ax.set_xlabel("USD por m²")
-ax.tick_params(colors="#1c1917")
+ax.tick_params(colors=NEGRO)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
-ax.spines["left"].set_color("#e4ddd4")
-ax.spines["bottom"].set_color("#e4ddd4")
+ax.spines["left"].set_color(NEGRO)
+ax.spines["bottom"].set_color(NEGRO)
 fig.tight_layout()
 st.pyplot(fig)
 

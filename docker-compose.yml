@@ -12,6 +12,8 @@ services:
       - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-120b}
       - RUN_PIPELINE=${RUN_PIPELINE:-0}
     volumes:
+      - ./.streamlit:/app/.streamlit
+      - ./app:/app/app
       - ./data:/app/data
       - ./artifacts:/app/artifacts
     restart: unless-stopped
