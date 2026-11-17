@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import ALERTA_DESVIO, ARTIFACTS, PUBLISHED
+from src.config import ALERTA_DESVIO, ARTIFACTS, PUBLISHED, ROOT
 from src.features import indicadores_texto
 from src.geo import distancias_metros
 from src.train import MODELO_DIR, SERVICIO, _predecir
@@ -106,11 +106,17 @@ def _cargar_estado() -> dict:
     global _ESTADO
     if _ESTADO is not None:
         return _ESTADO
+    from pathlib import Path
     import joblib
     ruta = MODELO_DIR / "modelo.joblib"
     if SERVICIO.exists():
         info = json.loads(SERVICIO.read_text(encoding="utf-8"))
-        ruta = info.get("ruta", ruta)
+        ruta_cfg = info.get("ruta")
+        if ruta_cfg:
+            candidata = Path(ruta_cfg)
+            if not candidata.is_absolute():
+                candidata = ROOT / candidata
+            ruta = candidata
     if not Path_exists(ruta):
         raise FileNotFoundError("No hay modelo entrenado. Corré python -m src.train")
     _ESTADO = joblib.load(ruta)

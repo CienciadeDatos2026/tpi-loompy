@@ -12,7 +12,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.preprocessing import StandardScaler
 
-from src.config import ARTIFACTS, PUBLISHED
+from src.config import ARTIFACTS, PUBLISHED, ROOT
 from src.features import OBJETIVO, fijar_columnas, matriz, metricas, split_temporal, ajustar_tabular
 
 BITACORA = ARTIFACTS / "bitacora.json"
@@ -112,7 +112,7 @@ def entrenar() -> dict:
     MODELO_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(estado, MODELO_DIR / "modelo.joblib")
     SERVICIO.write_text(json.dumps({
-        "ruta": str(MODELO_DIR / "modelo.joblib"),
+        "ruta": (MODELO_DIR / "modelo.joblib").relative_to(ROOT).as_posix(),
         "familia": estado["familia"],
         "usa_texto": False,
     }, ensure_ascii=False, indent=2), encoding="utf-8")

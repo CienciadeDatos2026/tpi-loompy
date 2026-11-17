@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from src.config import ARTIFACTS, PUBLISHED
+from src.config import ARTIFACTS, PUBLISHED, ROOT
 from src.features import indicadores_texto, limpiar_html, matriz, metricas, split_temporal
 from src.train import BITACORA, MODELO_DIR, SERVICIO, _estimador, _predecir, cargar_bitacora
 
@@ -144,7 +144,7 @@ def entrenar_texto() -> dict:
         familia = "hgb_tfidf"
     else:
         SERVICIO.write_text(json.dumps({
-            "ruta": str(MODELO_DIR / "modelo.joblib"),
+            "ruta": (MODELO_DIR / "modelo.joblib").relative_to(ROOT).as_posix(),
             "familia": familia,
             "usa_texto": False,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -224,7 +224,7 @@ def _guardar(tabular, train, vectorizer, svd, usar_embeddings: bool, x=None, y=N
     ruta = MODELO_TEXTO / "modelo.joblib"
     joblib.dump(paquete, ruta)
     SERVICIO.write_text(json.dumps({
-        "ruta": str(ruta),
+        "ruta": ruta.relative_to(ROOT).as_posix(),
         "familia": paquete["familia"],
         "usa_texto": True,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
