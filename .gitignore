@@ -3,3 +3,6 @@
 *.parquet
 /data/0-raw
 *.rar
+.DS_Store
+__pycache__/
+*.py[cod]
