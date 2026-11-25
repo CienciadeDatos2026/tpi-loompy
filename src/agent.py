@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timezone
+from typing import Callable
 from uuid import uuid4
 
 import pandas as pd
@@ -20,9 +22,39 @@ Elegí una herramienta y no inventes números.
 Respondé en español, corto, y explicá de qué herramienta salió el número.
 """
 
+METADATOS_HERRAMIENTAS: dict[str, dict[str, str]] = {
+    "sugerir_precio": {
+        "etiqueta": "Tasador ML",
+        "accion": "Estimando precio sugerido y rango con el modelo",
+    },
+    "consultar_sql": {
+        "etiqueta": "Text-to-SQL",
+        "accion": "Consultando el Gold publicado en DuckDB",
+    },
+    "consultar_manual": {
+        "etiqueta": "Manual RAG",
+        "accion": "Buscando reglas en el manual de tasación",
+    },
+    "proponer_alerta": {
+        "etiqueta": "Alerta HITL",
+        "accion": "Registrando alerta propuesta para aprobación humana",
+    },
+}
 
-def responder(pregunta: str) -> dict:
-    herramientas_usadas = []
+
+def responder(pregunta: str, on_step: Callable[[dict], None] | None = None) -> dict:
+    inicio_total = time.perf_counter()
+    herramientas_usadas: list[str] = []
+    pasos: list[dict] = []
+
+    def _emitir(paso: dict) -> None:
+        pasos.append(paso)
+        if on_step is not None:
+            try:
+                on_step(paso)
+            except Exception:
+                pass
+
     try:
         from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
         from langchain_core.tools import tool
@@ -60,29 +92,89 @@ def responder(pregunta: str) -> dict:
             return json.dumps(fila, ensure_ascii=False)
 
         tools = [sugerir_precio, consultar_sql, consultar_manual, proponer_alerta]
-        llm, _nombre = llm_con_herramientas(tools)
+        llm, nombre_modelo = llm_con_herramientas(tools)
         mensajes = [SystemMessage(content=_SISTEMA), HumanMessage(content=pregunta)]
         respuesta_final = ""
-        for _ in range(4):
+
+        for iteracion in range(1, 5):
+            t_llm = time.perf_counter()
             ai = llm.invoke(mensajes)
+            ms_llm = int((time.perf_counter() - t_llm) * 1000)
             mensajes.append(ai)
-            if not getattr(ai, "tool_calls", None):
+
+            razonamiento = _extraer_razonamiento(ai)
+            llamadas = getattr(ai, "tool_calls", None) or []
+
+            if not llamadas:
+                _emitir({
+                    "tipo": "pensamiento",
+                    "titulo": "Sintetizando respuesta final",
+                    "detalle": razonamiento or "Integrando los datos obtenidos en una respuesta clara.",
+                    "duracion_ms": ms_llm,
+                })
                 respuesta_final = str(ai.content)
                 break
-            for llamada in ai.tool_calls:
-                herramientas_usadas.append(llamada["name"])
-                funcion = {t.name: t for t in tools}[llamada["name"]]
+
+            nombres_llamadas = [
+                METADATOS_HERRAMIENTAS.get(c["name"], {}).get("etiqueta", c["name"])
+                for c in llamadas
+            ]
+            _emitir({
+                "tipo": "pensamiento",
+                "titulo": (
+                    "Planificando consulta y eligiendo herramienta"
+                    if iteracion == 1
+                    else f"Evaluando siguiente paso (iteración {iteracion})"
+                ),
+                "detalle": razonamiento or f"Decidí utilizar: {', '.join(nombres_llamadas)}.",
+                "duracion_ms": ms_llm,
+            })
+
+            mapa_tools = {t.name: t for t in tools}
+            for llamada in llamadas:
+                nombre_tool = llamada["name"]
+                args_tool = llamada.get("args") or {}
+                herramientas_usadas.append(nombre_tool)
+                meta = METADATOS_HERRAMIENTAS.get(nombre_tool, {"etiqueta": nombre_tool, "accion": f"Ejecutando {nombre_tool}"})
+                t_tool = time.perf_counter()
+                error_tool = None
                 try:
-                    salida = funcion.invoke(llamada["args"])
+                    salida = mapa_tools[nombre_tool].invoke(args_tool)
                 except Exception as exc:
+                    error_tool = str(exc)
                     salida = f"Error de herramienta: {exc}"
+                ms_tool = int((time.perf_counter() - t_tool) * 1000)
+
+                resumen, datos = _resumir_salida_herramienta(nombre_tool, salida, error_tool)
+                _emitir({
+                    "tipo": "herramienta",
+                    "herramienta": nombre_tool,
+                    "etiqueta": meta["etiqueta"],
+                    "titulo": meta["accion"],
+                    "args": args_tool,
+                    "detalle": resumen,
+                    "datos": datos,
+                    "error": error_tool,
+                    "duracion_ms": ms_tool,
+                })
                 mensajes.append(ToolMessage(content=str(salida), tool_call_id=llamada["id"]))
         else:
             respuesta_final = "No llegué a cerrar la respuesta."
-        return {"pregunta": pregunta, "respuesta": respuesta_final, "herramientas": herramientas_usadas, "origen": "agente"}
+
+        return {
+            "pregunta": pregunta,
+            "respuesta": respuesta_final,
+            "herramientas": herramientas_usadas,
+            "origen": "agente",
+            "modelo": nombre_modelo,
+            "pasos": pasos,
+            "duracion_s": round(time.perf_counter() - inicio_total, 2),
+        }
     except Exception as exc:
-        respaldo = _respaldo(pregunta)
+        respaldo = _respaldo(pregunta, on_step=_emitir, error_previo=str(exc))
         respaldo["error_agente"] = str(exc)
+        respaldo["pasos"] = pasos
+        respaldo["duracion_s"] = round(time.perf_counter() - inicio_total, 2)
         return respaldo
 
 
@@ -139,11 +231,39 @@ def evaluar() -> list[dict]:
     return salida
 
 
-def _respaldo(pregunta: str) -> dict:
+def _respaldo(pregunta: str, on_step: Callable[[dict], None] | None = None, error_previo: str | None = None) -> dict:
+    def _emitir(paso: dict) -> None:
+        if on_step is not None:
+            on_step(paso)
+
+    _emitir({
+        "tipo": "respaldo",
+        "titulo": "Activando enrutamiento local de respaldo",
+        "detalle": (
+            f"El modelo principal no estuvo disponible ({error_previo}). Seleccionando herramienta por reglas."
+            if error_previo
+            else "Seleccionando herramienta por reglas locales."
+        ),
+        "duracion_ms": 0,
+    })
+
     q = pregunta.lower()
     if any(token in q for token in ("manual", "no se pueden", "no se puede", "alerta", "rango", "sobreprecio", "protocolo")):
         from src.rag import consultar
+        t0 = time.perf_counter()
         resultado = consultar(pregunta)
+        ms = int((time.perf_counter() - t0) * 1000)
+        resumen, datos = _resumir_salida_herramienta("consultar_manual", json.dumps(resultado, ensure_ascii=False, default=str), None)
+        _emitir({
+            "tipo": "herramienta",
+            "herramienta": "consultar_manual",
+            "etiqueta": METADATOS_HERRAMIENTAS["consultar_manual"]["etiqueta"],
+            "titulo": METADATOS_HERRAMIENTAS["consultar_manual"]["accion"],
+            "args": {"pregunta_manual": pregunta},
+            "detalle": resumen,
+            "datos": datos,
+            "duracion_ms": ms,
+        })
         return {
             "pregunta": pregunta,
             "respuesta": resultado["respuesta"],
@@ -152,7 +272,20 @@ def _respaldo(pregunta: str) -> dict:
         }
     if "palermo" in q and ("75" in q or "precio" in q or "suger" in q):
         from src.predict import sugerir
+        t0 = time.perf_counter()
         resultado = sugerir(barrio="Palermo", tipologia="Departamento", metros=75, ambientes=3, banos=1)
+        ms = int((time.perf_counter() - t0) * 1000)
+        resumen, datos = _resumir_salida_herramienta("sugerir_precio", json.dumps(resultado, ensure_ascii=False), None)
+        _emitir({
+            "tipo": "herramienta",
+            "herramienta": "sugerir_precio",
+            "etiqueta": METADATOS_HERRAMIENTAS["sugerir_precio"]["etiqueta"],
+            "titulo": METADATOS_HERRAMIENTAS["sugerir_precio"]["accion"],
+            "args": {"barrio": "Palermo", "tipologia": "Departamento", "metros": 75, "ambientes": 3, "banos": 1},
+            "detalle": resumen,
+            "datos": datos,
+            "duracion_ms": ms,
+        })
         return {
             "pregunta": pregunta,
             "respuesta": _texto_precio(resultado),
@@ -161,7 +294,21 @@ def _respaldo(pregunta: str) -> dict:
             "sugerencia": resultado,
         }
     from src.text2sql import responder as sql
+    t0 = time.perf_counter()
     resultado = sql(pregunta)
+    ms = int((time.perf_counter() - t0) * 1000)
+    resumen, datos = _resumir_salida_herramienta("consultar_sql", json.dumps(resultado, ensure_ascii=False, default=str), resultado.get("error"))
+    _emitir({
+        "tipo": "herramienta",
+        "herramienta": "consultar_sql",
+        "etiqueta": METADATOS_HERRAMIENTAS["consultar_sql"]["etiqueta"],
+        "titulo": METADATOS_HERRAMIENTAS["consultar_sql"]["accion"],
+        "args": {"pregunta_sql": pregunta},
+        "detalle": resumen,
+        "datos": datos,
+        "error": resultado.get("error"),
+        "duracion_ms": ms,
+    })
     filas = resultado.get("filas") or []
     vista = json.dumps(filas[:8], ensure_ascii=False, default=str)
     return {
@@ -171,6 +318,85 @@ def _respaldo(pregunta: str) -> dict:
         "origen": "respaldo",
         "sql": resultado.get("sql"),
     }
+
+
+def _extraer_razonamiento(ai) -> str:
+    extras = getattr(ai, "additional_kwargs", None) or {}
+    for clave in ("reasoning_content", "reasoning", "thought"):
+        valor = extras.get(clave)
+        if isinstance(valor, str) and valor.strip():
+            return valor.strip()
+    contenido = getattr(ai, "content", None)
+    if isinstance(contenido, str) and contenido.strip() and getattr(ai, "tool_calls", None):
+        return contenido.strip()
+    return ""
+
+
+def _resumir_salida_herramienta(nombre: str, salida: str, error: str | None) -> tuple[str, dict]:
+    if error:
+        return f"Error al ejecutar {nombre}: {error}", {}
+    try:
+        carga = json.loads(salida) if isinstance(salida, str) else salida
+    except Exception:
+        return str(salida)[:240], {}
+    if not isinstance(carga, dict):
+        return str(carga)[:240], {}
+
+    if nombre == "sugerir_precio":
+        sugerido = carga.get("precio_sugerido")
+        usd_m2 = carga.get("usd_m2")
+        piso = carga.get("piso")
+        techo = carga.get("techo")
+        familia = carga.get("familia") or "modelo"
+        resumen = (
+            f"Sugerido USD {sugerido:,.0f} ({usd_m2:,.0f} USD/m²) · "
+            f"Rango USD {piso:,.0f} – USD {techo:,.0f} · Familia: {familia}"
+            if sugerido is not None and piso is not None and techo is not None
+            else "Estimación generada."
+        )
+        return resumen, {
+            "precio_sugerido": sugerido,
+            "usd_m2": usd_m2,
+            "piso": piso,
+            "techo": techo,
+            "familia": familia,
+            "alerta_sobreprecio": carga.get("alerta_sobreprecio"),
+        }
+
+    if nombre == "consultar_sql":
+        n = carga.get("n", 0)
+        origen = carga.get("origen", "modelo")
+        resumen = f"Consulta ejecutada ({origen}) · {n} fila(s) devuelta(s)."
+        if carga.get("error"):
+            resumen = f"Error SQL: {carga['error']}"
+        return resumen, {
+            "sql": carga.get("sql"),
+            "n": n,
+            "origen": origen,
+        }
+
+    if nombre == "consultar_manual":
+        citas = carga.get("citas") or []
+        ids = [c.get("id") for c in citas if c.get("id")]
+        resumen = (
+            f"Se recuperaron {len(citas)} fragmento(s) del manual: {', '.join(ids)}."
+            if citas
+            else "No se encontraron fragmentos relevantes."
+        )
+        return resumen, {
+            "citas": [
+                {"id": c.get("id"), "titulo": c.get("titulo"), "texto": (c.get("texto") or "")[:220]}
+                for c in citas[:3]
+            ]
+        }
+
+    if nombre == "proponer_alerta":
+        return (
+            f"Alerta {carga.get('id', '')} registrada en estado '{carga.get('estado', 'propuesta')}' (requiere aprobación humana).",
+            {"id": carga.get("id"), "estado": carga.get("estado"), "motivo": carga.get("motivo")},
+        )
+
+    return "Herramienta ejecutada.", {}
 
 
 def _texto_precio(resultado: dict) -> str:

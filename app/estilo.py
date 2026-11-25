@@ -26,15 +26,13 @@ CSS = leer_css()
 
 
 def iniciar_base(titulo_pagina: str = "LoomPy") -> None:
-    """Configura el shell base de Streamlit (page_config, logo y hoja de estilos)."""
+    """Configura el shell base de Streamlit (page_config y hoja de estilos)."""
     st.set_page_config(
         page_title=titulo_pagina,
         page_icon=str(LOGO) if LOGO.exists() else "⌂",
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    if LOGO.exists():
-        st.logo(str(LOGO), size="large")
     st.markdown(leer_css(), unsafe_allow_html=True)
 
 
