@@ -1,2 +1,3 @@
 id,creada_en,estado,barrio,tipologia,metros,precio_dueno,precio_sugerido,techo_rango,motivo
 93152bfa,2026-11-10T05:00:52+00:00,aprobada,Palermo,Departamento,75.0,400000.0,263156.0,288621.0,Pedido del dueño más de 15% sobre el techo del rango
+ce3d6230,2026-11-25T16:08:21+00:00,propuesta,Palermo,Departamento,,400000.0,268178.0,293643.0,Precio del dueño supera en más del 15% el techo del rango sugerido

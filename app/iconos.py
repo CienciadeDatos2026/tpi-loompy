@@ -61,20 +61,6 @@ class TarjetaBento:
 
 TARJETAS_BENTO: tuple[TarjetaBento, ...] = (
     TarjetaBento(
-        id_icono="tasador",
-        titulo="Tasador",
-        subtitulo="Un inmueble, un precio y un rango.",
-        href="Tasador",
-        columnas=5,
-    ),
-    TarjetaBento(
-        id_icono="mercado",
-        titulo="Mercado",
-        subtitulo="Qué se está pidiendo, barrio por barrio.",
-        href="Mercado",
-        columnas=6,
-    ),
-    TarjetaBento(
         id_icono="chat",
         titulo="Chat",
         subtitulo="Preguntas de una captación o de la gerencia.",
@@ -82,36 +68,75 @@ TARJETAS_BENTO: tuple[TarjetaBento, ...] = (
         columnas=6,
     ),
     TarjetaBento(
+        id_icono="tasador",
+        titulo="Tasador",
+        subtitulo="Un inmueble, un precio y un rango.",
+        href="Tasador",
+        columnas=6,
+    ),
+    TarjetaBento(
+        id_icono="mercado",
+        titulo="Mercado",
+        subtitulo="Qué se está pidiendo, barrio por barrio.",
+        href="Mercado",
+        columnas=4,
+    ),
+    TarjetaBento(
         id_icono="pipeline",
         titulo="Pipeline",
         subtitulo="Calidad de los datos",
         href="Pipeline",
-        columnas=5,
+        columnas=4,
     ),
     TarjetaBento(
         id_icono="bitacora",
         titulo="Bitácora",
         subtitulo="Qué se probó y qué se dejó fuera",
         href="Bitacora",
-        columnas=7,
+        columnas=4,
     ),
 )
 
 
-def render_bento_inicio(logo_path: Path) -> str:
-    """Construye el HTML del Bento Grid de la página de inicio."""
+def render_hero_inicio(logo_path: Path) -> str:
+    """Construye el HTML del encabezado centrado de la página de inicio."""
     logo_html = ""
     if logo_path.exists():
         logo_b64 = base64.b64encode(logo_path.read_bytes()).decode()
         logo_html = f"<img class='bento-logo' alt='LoomPy' src='data:image/png;base64,{logo_b64}'/>"
 
+    return "".join(
+        [
+            "<div class='bento-hero'>",
+            logo_html,
+            "<div class='bento-hero-title'>Trabajo Práctico Integrador</div>",
+            "<p class='bento-hero-sub'>Situación 1 - Sugerir un precio de publicación cuando una inmobiliaria captura un inmueble en CABA</p>",
+            "</div>",
+        ]
+    )
+
+
+def render_tarjeta_bento(tarjeta: TarjetaBento) -> str:
+    """Construye el HTML de una tarjeta individual del Bento Grid (para usar con st.page_link)."""
+    icono_svg = ICONOS.get(tarjeta.id_icono, "")
+    return (
+        "<div class='bento-card bento-item'>"
+        f"<span class='bento-icon'>{icono_svg}</span>"
+        "<div class='bento-content'>"
+        f"<div class='bento-title'>{tarjeta.titulo}</div>"
+        f"<p class='bento-sub'>{tarjeta.subtitulo}</p>"
+        "</div>"
+        "</div>"
+    )
+
+
+def render_bento_inicio(logo_path: Path) -> str:
+    """Construye el HTML completo del Bento Grid (fallback sin st.page_link)."""
     partes = [
         "<div class='bento-grid'>",
-        "<div class='bento-card bento-span-7'>",
-        logo_html,
-        "<div class='bento-title'>Trabajo Práctico Integrador</div>",
-        "<p class='bento-sub'>Situación 1 - Sugerir un precio de publicación cuando una inmobiliaria captura un inmueble en CABA</p>",
-        "</div>",
+        render_hero_inicio(logo_path).replace(
+            "<div class='bento-hero'>", "<div class='bento-hero bento-span-12'>", 1
+        ),
     ]
 
     for tarjeta in TARJETAS_BENTO:
