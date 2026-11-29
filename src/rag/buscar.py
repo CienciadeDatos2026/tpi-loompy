@@ -35,7 +35,7 @@ def recuperar(
     matriz = np.load(carpeta / "vectores.npy")
     puntero = leer_puntero()
     corpus = _filtrar(fragmentos, tema, solo_vigentes)
-    ambito = "filtrado" if tema else ambito_pregunta(pregunta)
+    ambito = "filtrado" if tema else ambito_pregunta(pregunta, corpus)
     if tema is None:
         corpus = _restringir_corpus(corpus, ambito)
     if corpus.empty or len(matriz) != len(fragmentos):
@@ -62,16 +62,57 @@ def recuperar(
     }
 
 
-def ambito_pregunta(pregunta: str) -> str:
-    """La normativa solo entra cuando la pregunta la nombra. El resto se responde con el manual."""
+_PISTAS_NORMA = (
+    "25326", "25.326", "1558", "habeas", "datos personales",
+    "codigo civil", "codigo urbanistico", "codigo de edificacion",
+    "ley 6100", "ley 6764", "ley 26994", "edificacion", "urbanistico",
+    "decreto",
+)
+_VOCABULARIOS: dict[str, set[str]] = {}
+
+
+def ambito_pregunta(pregunta: str, corpus: pd.DataFrame | None = None) -> str:
+    """Elige manual o normativa según lo que la pregunta nombra y las palabras que usa."""
     texto = sin_acentos(pregunta.lower())
-    pistas = (
-        "25326", "25.326", "1558", "habeas", "datos personales",
-        "codigo civil", "codigo urbanistico", "codigo de edificacion",
-        "ley 6100", "ley 6764", "ley 26994", "edificacion", "urbanistico",
-        "decreto",
-    )
-    return "norma" if any(pista in texto for pista in pistas) else "manual"
+    if any(pista in texto for pista in _PISTAS_NORMA):
+        return "norma"
+    if corpus is None or "tema" not in corpus.columns or corpus.empty:
+        return "manual"
+    tokens = [token for token in tokenizar(pregunta) if len(token) >= 4]
+    if not tokens:
+        return "manual"
+    if _algun_token_cubre(tokens, _vocabulario(corpus, manual=True)):
+        return "manual"
+    if _algun_token_cubre(tokens, _vocabulario(corpus, manual=False)):
+        return "norma"
+    return "manual"
+
+
+def _vocabulario(corpus: pd.DataFrame, manual: bool) -> set[str]:
+    es_norma = corpus["tema"].isin(TEMAS_NORMA)
+    textos = corpus.loc[~es_norma if manual else es_norma, "texto"]
+    version = str(corpus["version_manual"].iloc[0]) if "version_manual" in corpus.columns else ""
+    clave = f"{'manual' if manual else 'norma'}:{version}:{len(textos)}"
+    guardado = _VOCABULARIOS.get(clave)
+    if guardado is not None:
+        return guardado
+    vocabulario: set[str] = set()
+    for texto in textos.astype(str):
+        vocabulario.update(tokenizar(texto))
+    _VOCABULARIOS[clave] = vocabulario
+    return vocabulario
+
+
+def _algun_token_cubre(tokens: list[str], vocabulario: set[str]) -> bool:
+    return any(_cubre(token, vocabulario) for token in tokens)
+
+
+def _cubre(token: str, vocabulario: set[str]) -> bool:
+    if token in vocabulario:
+        return True
+    if len(token) < 4:
+        return False
+    return any(len(palabra) >= 4 and palabra.startswith(token) for palabra in vocabulario)
 
 
 def tokenizar(texto: str) -> list[str]:

@@ -41,7 +41,7 @@ El detalle de la formulación está en [`ficha.md`](ficha.md) (Entrega 0).
 | `v1` | Ingeniería de datos | **03/11** | Repo + memoria técnica | Pendiente | [`notebooks/01_ingenieria_datos.ipynb`](notebooks/01_ingenieria_datos.ipynb) |
 | `v2` | Feature engineering y ML | **10/11** | Repo + bitácora | Pendiente | [`notebooks/02_feature_ml.ipynb`](notebooks/02_feature_ml.ipynb) |
 | `v3` | NLP | **22/11** | Repo + video demo 3-5 min | Pendiente | [`notebooks/03_nlp.ipynb`](notebooks/03_nlp.ipynb) |
-| `v4` | Text-to-SQL y RAG | **29/11** | Repo + video demo 3-5 min | Pendiente | [`notebooks/04_text2sql_rag.ipynb`](notebooks/04_text2sql_rag.ipynb) |
+| `v4` | Text-to-SQL y RAG | **29/11** | Repo + video demo 3-5 min | Pendiente | [`notebooks/04_text2sql.ipynb`](notebooks/04_text2sql.ipynb), [`notebooks/04_rag.ipynb`](notebooks/04_rag.ipynb) |
 | `v5` | Agentes | **24/11** | Exposición | Pendiente | [`notebooks/05_agentes.ipynb`](notebooks/05_agentes.ipynb) |
 
 **Cierre del lab:** presentación única del proyecto completo el **01/12**. Las fechas de entregas parciales son puntos de control / tutorías, no cierre duro.
@@ -63,11 +63,12 @@ El detalle de la formulación está en [`ficha.md`](ficha.md) (Entrega 0).
 │   ├── 2-silver/            # Limpio, unificado, CABA
 │   ├── 3-gold/              # Tablas de la situación
 │   └── README.md
-├── notebooks/               # Un notebook por entrega (v1-v5)
+├── notebooks/               # Cuadernos de las entregas (v1-v5)
 │   ├── 01_ingenieria_datos.ipynb
 │   ├── 02_feature_ml.ipynb
 │   ├── 03_nlp.ipynb
-│   ├── 04_text2sql_rag.ipynb
+│   ├── 04_text2sql.ipynb
+│   ├── 04_rag.ipynb
 │   └── 05_agentes.ipynb
 ├── artifacts/               # Salidas consumibles (modelos, índice RAG, logs del agente)
 ├── src/                     # Código compartido (pipelines, utils)
