@@ -38,7 +38,7 @@ El detalle de la formulación está en [`ficha.md`](ficha.md) (Entrega 0).
 | Versión | Entrega | Fecha | Presentación | Estado | Artefacto |
 | --- | --- | --- | --- | --- | --- |
 | `v0` | Pre-entrega | **27/10** | Ficha en el repo | En curso | [`ficha.md`](ficha.md) |
-| `v1` | Ingeniería de datos | **03/11** | Repo + memoria técnica | Pendiente | [`notebooks/01_ingenieria_datos.ipynb`](notebooks/01_ingenieria_datos.ipynb) |
+| `v1` | Ingeniería de datos | **03/11** | Repo + memoria técnica | **Terminada** | [`docs/memoria_tecnica.md`](docs/memoria_tecnica.md) · [`docs/justificacion_ing_datos.md`](docs/justificacion_ing_datos.md) · [`notebooks/01_ingenieria_datos.ipynb`](notebooks/01_ingenieria_datos.ipynb) |
 | `v2` | Feature engineering y ML | **10/11** | Repo + bitácora | Pendiente | [`notebooks/02_feature_ml.ipynb`](notebooks/02_feature_ml.ipynb) |
 | `v3` | NLP | **22/11** | Repo + video demo 3-5 min | Pendiente | [`notebooks/03_nlp.ipynb`](notebooks/03_nlp.ipynb) |
 | `v4` | Text-to-SQL y RAG | **29/11** | Repo + video demo 3-5 min | Pendiente | [`notebooks/04_text2sql.ipynb`](notebooks/04_text2sql.ipynb), [`notebooks/04_rag.ipynb`](notebooks/04_rag.ipynb) |
@@ -56,7 +56,11 @@ El detalle de la formulación está en [`ficha.md`](ficha.md) (Entrega 0).
 ├── README.md
 ├── requirements.txt
 ├── docs/
-│   └── diagrama_flujo.md    # Flujo fuentes → respuesta (pedido en Entrega 0)
+│   ├── diagrama_flujo.md    # Flujo fuentes → respuesta (pedido en Entrega 0)
+│   ├── memoria_tecnica.md           # Entrega 1: capas, AWAP, checklist
+│   ├── justificacion_ing_datos.md   # Oral: FAQ + preguntas de defensa
+│   ├── contrato_gold.md             # Contrato de la tabla Gold publicada
+│   └── uso_ia.md                    # Qué hizo la IA y qué se verificó a mano
 ├── data/
 │   ├── 0-raw/               # Fuentes tal como llegan
 │   ├── 1-bronze/            # Ingesta cruda
@@ -71,7 +75,10 @@ El detalle de la formulación está en [`ficha.md`](ficha.md) (Entrega 0).
 │   ├── 04_rag.ipynb
 │   └── 05_agentes.ipynb
 ├── artifacts/               # Salidas consumibles (modelos, índice RAG, logs del agente)
-├── src/                     # Código compartido (pipelines, utils)
+├── src/
+│   ├── pipeline.py          # Entrypoint: python -m src.pipeline
+│   ├── medallion/           # Bronze / Silver / Gold / AWAP / quality
+│   └── ...                  # train, nlp, rag, agent, …
 └── slides/                  # Presentaciones / demos
 ```
 
@@ -119,21 +126,24 @@ Recorte de Gold: CABA, venta, Departamento, PH y Casa. Etiqueta: USD por m² de 
 ### Opción B: Ejecución local (sin Docker)
 
 1. Crear el entorno e instalar:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
    pip install -r requirements.txt
+   python -m ipykernel install --user --name=tpi-loompy --display-name="Python (tpi-loompy)"
    ```
 2. Copiar `.env` con `GROQ_API_KEY` (no se commitea). `GROQ_MODEL` por defecto es `openai/gpt-oss-120b`, con `openai/gpt-oss-20b` de respaldo. Los ids `llama-3.3-70b-versatile` y `llama-3.1-8b-instant` dejaron de estar en el plan de desarrollador en agosto de 2026.
-3. Correr, en este orden:
-   ```powershell
+3. Correr, en este orden (desde la raíz del repo):
+   ```bash
    python -m src.pipeline
    python -m src.train
    python -m src.nlp
    python -m src.rag
    streamlit run app/Inicio.py
    ```
-4. Los notebooks de `notebooks/` leen lo publicado y vuelven a correr el paso si falta el artefacto.
+4. Los notebooks de `notebooks/` usan el kernel **Python (tpi-loompy)**. La primera celda se ubica en la raíz del repo para importar `src`; leen lo publicado y vuelven a correr el paso si falta el artefacto.
+
+Entrega 1: [`docs/memoria_tecnica.md`](docs/memoria_tecnica.md) · oral [`docs/justificacion_ing_datos.md`](docs/justificacion_ing_datos.md) · informe [`docs/informe_calidad_ultima_corrida.md`](docs/informe_calidad_ultima_corrida.md) · lineage [`docs/diagrama_flujo.md`](docs/diagrama_flujo.md).
 
 La app tiene cinco pantallas: Tasador, Mercado, Pipeline, Chat y Bitácora. Tasador, chat y bitácora importan `src/`, el mismo código que los notebooks.
 

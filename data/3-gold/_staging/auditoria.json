@@ -1,7 +1,7 @@
 {
   "patron": "Audit-Write-Audit-Publish",
   "referencia": "Konieczny, Data Engineering Design Patterns, capítulo 9",
-  "generado_en": "2026-11-10T20:02:52.417897+00:00",
+  "generado_en": "2026-11-29T20:43:03.269648+00:00",
   "externos": {
     "cotizacion": "cache",
     "subte": "cache",
@@ -10,11 +10,11 @@
   },
   "umbrales_tasacion_usd_m2": {
     "p01": 949.6238473616474,
-    "p99": 5731.325903467223
+    "p99": 5731.325903467224
   },
   "umbrales_mercado_usd_m2": {
     "p01": 584.489575844716,
-    "p99": 6792.770115915053
+    "p99": 6792.770115915052
   },
   "tasa_duplicados_avisos": 0.1260449749936115,
   "auditoria_filas": {
