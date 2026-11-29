@@ -867,3 +867,59 @@ div[data-testid='stVerticalBlockBorderWrapper'],
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* Entradas. Usan `translate`, no `transform`, para no pisar el hover de las tarjetas. */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.bento-hero {
+  animation: entrar 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bento-logo {
+  animation: entrar 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bento-card,
+a.bento-card {
+  animation: entrar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.precio,
+.alerta,
+.ok,
+.vacio {
+  animation: entrar 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.claude-hero {
+  animation: entrar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-testid='stChatMessage']:not(:has(~ [data-testid='stChatMessage'])) {
+  animation: entrar 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-testid='stPlotlyChart'],
+[data-testid='stArrowVegaLiteChart'] {
+  animation: entrar 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-hero,
+  .bento-logo,
+  .bento-card,
+  a.bento-card,
+  .precio,
+  .alerta,
+  .ok,
+  .vacio,
+  .claude-hero,
+  [data-testid='stChatMessage'],
+  [data-testid='stPlotlyChart'],
+  [data-testid='stArrowVegaLiteChart'] {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoomPy · RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #333333;
+    --muted: #5a5a5a;
+    --rojo: #a72424;
+    --crema: #f0f0f0;
+    --blanco: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--blanco);
+    color: var(--ink);
+    font-family: Manrope, "Segoe UI", sans-serif;
+  }
+
+  body { min-height: 100vh; }
+
+  .pagina {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 22px 72px;
+  }
+
+  header { text-align: center; }
+
+  header img {
+    height: 46px;
+    width: auto;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .pista {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .metricas {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .fila {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 4px;
+    margin-top: 28px;
+  }
+
+  .flecha {
+    align-self: center;
+    color: #c4c4c4;
+    font-size: 18px;
+    padding: 0 2px 22px;
+  }
+
+  button.nodo,
+  button.pastilla,
+  button.cifra {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: help;
+    padding: 0;
+  }
+
+  button.nodo {
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cir {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--blanco);
+    border: 1.5px solid var(--crema);
+    box-shadow: 0 2px 0 var(--crema);
+    display: grid;
+    place-items: center;
+    color: var(--rojo);
+    font-weight: 700;
+    font-size: 18px;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .eti {
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  button.nodo:hover .cir,
+  button.nodo:focus-visible .cir,
+  button.nodo.activo .cir {
+    background: var(--rojo);
+    color: #fff;
+    border-color: var(--rojo);
+    transform: translateY(-3px);
+  }
+
+  button.nodo:focus-visible,
+  button.pastilla:focus-visible,
+  button.cifra:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 16px;
+  }
+
+  button.cifra {
+    min-width: 132px;
+    padding: 14px 16px 12px;
+    border-radius: 18px;
+    border: 1.5px solid var(--crema);
+    box-shadow: 0 2px 0 var(--crema);
+    background: var(--blanco);
+  }
+
+  button.cifra b {
+    display: block;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+  }
+
+  button.cifra span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  button.cifra:hover,
+  button.cifra.activo,
+  button.pastilla:hover,
+  button.pastilla.activo {
+    border-color: var(--ink);
+  }
+
+  .grupo {
+    margin-top: 34px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button.pastilla {
+    border: 1.5px solid var(--crema);
+    background: var(--blanco);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 650;
+    box-shadow: 0 2px 0 var(--crema);
+  }
+
+  #globo {
+    position: fixed;
+    z-index: 20;
+    width: min(280px, calc(100vw - 20px));
+    background: #fff;
+    border: 1.5px solid var(--crema);
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(51, 51, 51, 0.12);
+    padding: 12px 14px 13px;
+    pointer-events: none;
+  }
+
+  #globo[hidden] { display: none; }
+
+  #globo strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  #globo p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header>
+    <img src="../app/static/logo.png" alt="LoomPy">
+    <h1>RAG</h1>
+    <p class="pista">Pasá el mouse por cada globo.</p>
+  </header>
+
+  <div class="metricas">
+    <button class="cifra" type="button" data-titulo="Fragmentos" data-tip="Hay 4848 pedazos vigentes: las 11 reglas del manual más la Ley 25.326, el decreto 1558/2001 y los tres códigos."><b>4848</b><span>fragmentos</span></button>
+    <button class="cifra" type="button" data-titulo="Recall@4" data-tip="En 29 preguntas del manual, el fragmento correcto apareció entre los 4 enviados al modelo el 94,6% de las veces."><b>0.946</b><span>recall@4</span></button>
+    <button class="cifra" type="button" data-titulo="Precisión@4" data-tip="Casi todas las preguntas tienen una sola regla útil. Con 4 resultados, el techo de precisión ronda 0,25."><b>0.295</b><span>precisión@4</span></button>
+    <button class="cifra" type="button" data-titulo="Versión" data-tip="Hash del manual y de la normativa. Si cambia un archivo, se arma otra colección de Chroma y el puntero se mueve recién al terminar."><b>f3597559</b><span>versión</span></button>
+  </div>
+
+  <div class="fila" aria-label="Cómo entra un documento">
+    <button class="nodo" type="button" data-titulo="Corpus" data-tip="Lee docs/interno/manual*.md y los markdown y PDF de docs/referencia. El README no entra."><span class="cir">1</span><span class="eti">Corpus</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Corte" data-tip="Corta por títulos. Si una parte supera 900 caracteres, sigue por párrafos, listas u oraciones, y solo ahí repite unas 120 letras."><span class="cir">2</span><span class="eti">Corte</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Gold" data-tip="Publica gold_fragmentos con id, tema, página y versión. El pipeline de precios no usa esta tabla para tasar."><span class="cir">3</span><span class="eti">Gold</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Vectores" data-tip="MiniLM multilingüe, 384 dimensiones. Primero guarda la matriz. Después sube una colección Chroma nueva."><span class="cir">4</span><span class="eti">Vectores</span></button>
+  </div>
+
+  <div class="fila" aria-label="Cómo responde una pregunta">
+    <button class="nodo" type="button" data-titulo="Ámbito" data-tip="Si la pregunta nombra una ley o un código, busca solo ahí. Si no, se queda en el manual de tasación."><span class="cir">5</span><span class="eti">Ámbito</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Dos listas" data-tip="Una lista es el coseno exacto. La otra es BM25, para no perder 15%, seis meses o un número de ley."><span class="cir">6</span><span class="eti">Dos listas</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Fusión" data-tip="Suma 1/(60 + puesto) de cada lista. Al modelo le llegan los 4 primeros."><span class="cir">7</span><span class="eti">Fusión</span></button>
+    <span class="flecha" aria-hidden="true">→</span>
+    <button class="nodo" type="button" data-titulo="Cita" data-tip="Si ningún fragmento pasa el umbral, no redacta una regla. Cada id citado tiene que estar entre los que se enviaron."><span class="cir">8</span><span class="eti">Cita</span></button>
+  </div>
+
+  <div class="grupo" aria-label="Qué documentos puede citar">
+    <button class="pastilla" type="button" data-titulo="Manual" data-tip="Once reglas de tasación: alcance, rango, comparables, datos permitidos y prohibidos, alerta del 15% y calidad.">Manual</button>
+    <button class="pastilla" type="button" data-titulo="Ley 25.326" data-tip="Protección de datos personales. Se cita como ley_25326-00N.">Ley 25.326</button>
+    <button class="pastilla" type="button" data-titulo="Decreto 1558/2001" data-tip="Reglamenta la Ley 25.326. Se cita como decreto_1558-00N.">Decreto 1558</button>
+    <button class="pastilla" type="button" data-titulo="Código Civil y Comercial" data-tip="Ley 26.994, en ar190es.pdf. Se cita como codigo_civil-00N.">Código Civil</button>
+    <button class="pastilla" type="button" data-titulo="Código Urbanístico" data-tip="Texto consolidado de CABA al 31/12/2024. Se cita como codigo_urbanistico-00N.">Urbanístico</button>
+    <button class="pastilla" type="button" data-titulo="Código de Edificación" data-tip="Texto ordenado según Ley 6.100. Se cita como codigo_edificacion-00N.">Edificación</button>
+  </div>
+
+  <div class="grupo" aria-label="Qué hace y qué no hace">
+    <button class="pastilla" type="button" data-titulo="Responde reglas" data-tip="Explica datos prohibidos, el rango, la alerta del 15% y de dónde salen los comparables. Siempre con el id del fragmento.">Responde reglas</button>
+    <button class="pastilla" type="button" data-titulo="No tasa" data-tip="No calcula un precio, no consulta el Gold y no inventa comisión, alquiler ni un valor de Palermo.">No tasa</button>
+    <button class="pastilla" type="button" data-titulo="Sin evidencia" data-tip="Si el coseno no llega a 0,28 y el BM25 no llega a 1, devuelve los fragmentos cercanos y no los presenta como regla.">Sin evidencia</button>
+    <button class="pastilla" type="button" data-titulo="Traza" data-tip="Cada consulta queda en artifacts/rag/trazas.jsonl: pregunta, modo, scores, versión y tiempos.">Traza</button>
+  </div>
+</main>
+
+<div id="globo" hidden role="tooltip"></div>
+<script>
+const globo = document.getElementById("globo");
+let actual = null;
+
+function mostrar(el) {
+  actual = el;
+  document.querySelectorAll(".activo").forEach((nodo) => nodo.classList.remove("activo"));
+  el.classList.add("activo");
+  globo.innerHTML = `<strong>${el.dataset.titulo}</strong><p>${el.dataset.tip}</p>`;
+  globo.hidden = false;
+  const caja = el.getBoundingClientRect();
+  const ancho = globo.offsetWidth;
+  const alto = globo.offsetHeight;
+  let x = caja.left + caja.width / 2 - ancho / 2;
+  let y = caja.top - alto - 12;
+  if (y < 8) y = caja.bottom + 12;
+  x = Math.max(8, Math.min(x, window.innerWidth - ancho - 8));
+  globo.style.left = `${x}px`;
+  globo.style.top = `${y}px`;
+}
+
+function ocultar(el) {
+  if (actual !== el) return;
+  actual = null;
+  el.classList.remove("activo");
+  globo.hidden = true;
+}
+
+document.querySelectorAll("[data-tip]").forEach((el) => {
+  el.addEventListener("mouseenter", () => mostrar(el));
+  el.addEventListener("mouseleave", () => ocultar(el));
+  el.addEventListener("focus", () => mostrar(el));
+  el.addEventListener("blur", () => ocultar(el));
+});
+</script>
+</body>
+</html>

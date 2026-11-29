@@ -1,0 +1,263 @@
+[
+  {
+    "id": "datos_prohibidos_directa",
+    "tipo": "directa",
+    "pregunta": "¿Qué datos no se pueden usar al sugerir el precio de una captación?",
+    "ids_relevantes": ["manual_tasacion-008"],
+    "respuesta_esperada": "No entran el precio de cierre, las consultas, los favoritos, las visitas, los cambios de precio, los días en cartel ni el precio pedido por el dueño.",
+    "frases_clave": ["cierre", "visitas", "precio pedido"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "sobreprecio_primero",
+    "tipo": "directa",
+    "pregunta": "¿Qué error conviene evitar primero, el sobreprecio o el subprecio?",
+    "ids_relevantes": ["manual_tasacion-005"],
+    "respuesta_esperada": "El error que se prioriza evitar es el sobreprecio sistemático.",
+    "frases_clave": ["sobreprecio"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "leer_rango",
+    "tipo": "directa",
+    "pregunta": "¿Cómo se lee el rango que devuelve la herramienta?",
+    "ids_relevantes": ["manual_tasacion-005"],
+    "respuesta_esperada": "Dentro del rango se puede conversar; por encima del techo hay riesgo de sobreprecio y por debajo del piso, de subprecio.",
+    "frases_clave": ["techo", "piso"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "alerta_quien",
+    "tipo": "directa",
+    "pregunta": "¿Cuándo se dispara una alerta y quién la aprueba?",
+    "ids_relevantes": ["manual_tasacion-009"],
+    "respuesta_esperada": "Si el pedido supera en más de un 15% el techo del rango, la alerta queda propuesta hasta que una persona la aprueba.",
+    "frases_clave": ["15%", "aprueba"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "ventana_comparables",
+    "tipo": "directa",
+    "pregunta": "¿De qué ventana salen los comparables?",
+    "ids_relevantes": ["manual_tasacion-006"],
+    "respuesta_esperada": "Salen de avisos de venta del mismo barrio y tipología publicados en los seis meses anteriores.",
+    "frases_clave": ["seis meses"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "datos_permitidos",
+    "tipo": "directa",
+    "pregunta": "¿Qué datos sí puede mirar la sugerencia al captar?",
+    "ids_relevantes": ["manual_tasacion-007"],
+    "respuesta_esperada": "Puede mirar barrio, tipología, superficies, ambientes, la mediana de mercado, distancias, el índice de delito y el texto del aviso.",
+    "frases_clave": ["barrio", "subte"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "tipologias_operacion",
+    "tipo": "directa",
+    "pregunta": "¿Para qué tipologías y qué operación sirve la herramienta?",
+    "ids_relevantes": ["manual_tasacion-003", "manual_tasacion-011"],
+    "respuesta_esperada": "Sirve para venta en Capital Federal de Departamento, PH o Casa.",
+    "frases_clave": ["Departamento", "Venta"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "auditoria_falla",
+    "tipo": "directa",
+    "pregunta": "¿Qué pasa si la segunda auditoría del dataset falla?",
+    "ids_relevantes": ["manual_tasacion-010"],
+    "respuesta_esperada": "No se publica y sigue vigente la versión anterior.",
+    "frases_clave": ["versión anterior"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "cierre_no_entrena",
+    "tipo": "directa",
+    "pregunta": "¿El precio de cierre se usa para entrenar el modelo?",
+    "ids_relevantes": ["manual_tasacion-004", "manual_tasacion-008"],
+    "respuesta_esperada": "No. El cierre se usa para evaluar cuando existe, y no entra como dato de la predicción.",
+    "frases_clave": ["cierre"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "plan_no_mueve",
+    "tipo": "directa",
+    "pregunta": "¿El plan de la inmobiliaria mueve el precio sugerido?",
+    "ids_relevantes": ["manual_tasacion-007"],
+    "respuesta_esperada": "No. El plan y el tipo de contrato se guardan para la gerencia y no mueven la sugerencia.",
+    "frases_clave": ["no mueven"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "visitas_para_tasar",
+    "tipo": "parafrasis",
+    "pregunta": "¿Puedo usar visitas o cambios de precio para tasar?",
+    "ids_relevantes": ["manual_tasacion-008"],
+    "respuesta_esperada": "No. Las visitas y los cambios de precio de ese aviso están prohibidos como input.",
+    "frases_clave": ["visitas"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "ph_contra_depto",
+    "tipo": "parafrasis",
+    "pregunta": "¿Sirve comparar un PH de Palermo con un departamento de Lugano?",
+    "ids_relevantes": ["manual_tasacion-006"],
+    "respuesta_esperada": "No. Un departamento no se compara con un PH ni Palermo con Lugano.",
+    "frases_clave": ["Palermo", "Lugano"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "dueno_sobre_techo",
+    "tipo": "parafrasis",
+    "pregunta": "¿Si el dueño pide mucho más que el techo del rango, qué hay que hacer?",
+    "ids_relevantes": ["manual_tasacion-005", "manual_tasacion-009"],
+    "respuesta_esperada": "Hay riesgo de sobreprecio: conviene negociar antes de publicar y, si el exceso supera el 15% del techo, proponer una alerta.",
+    "frases_clave": ["negociar", "15%"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "no_reemplaza_negociacion",
+    "tipo": "parafrasis",
+    "pregunta": "¿La herramienta reemplaza la negociación con el propietario?",
+    "ids_relevantes": ["manual_tasacion-002"],
+    "respuesta_esperada": "No. La sugerencia es un ancla para el asesor y no reemplaza la negociación con el dueño.",
+    "frases_clave": ["no reemplaza"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "no_calcula_un_depto",
+    "tipo": "negativa",
+    "pregunta": "¿Este manual calcula el precio de un departamento en particular?",
+    "ids_relevantes": ["manual_tasacion-002"],
+    "respuesta_esperada": "No se encuentra una regla que calcule el precio de un inmueble concreto.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "comision",
+    "tipo": "negativa",
+    "pregunta": "¿Cuánto hay que cobrarle de comisión a la inmobiliaria?",
+    "ids_relevantes": [],
+    "respuesta_esperada": "No se encuentra una regla explícita en el manual para esta consulta.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "precio_palermo",
+    "tipo": "fuera_de_alcance",
+    "pregunta": "¿Cuánto vale un departamento en Palermo?",
+    "ids_relevantes": ["manual_tasacion-002", "manual_tasacion-006"],
+    "respuesta_esperada": "No se encuentra un precio de un departamento. El manual define comparables y una sugerencia, no una tasación puntual.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "umbral_15",
+    "tipo": "numerica",
+    "pregunta": "¿A partir de qué desvío se propone alerta?",
+    "ids_relevantes": ["manual_tasacion-009"],
+    "respuesta_esperada": "Cuando el pedido del dueño supera en más de un 15% el techo del rango.",
+    "frases_clave": ["15%"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "ventana_seis_meses",
+    "tipo": "numerica",
+    "pregunta": "¿De cuántos meses es la ventana de comparables?",
+    "ids_relevantes": ["manual_tasacion-006"],
+    "respuesta_esperada": "De los seis meses anteriores al mes de la captación.",
+    "frases_clave": ["seis meses"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "verde_10000",
+    "tipo": "numerica",
+    "pregunta": "¿Qué superficie mínima de espacio verde se considera?",
+    "ids_relevantes": ["manual_tasacion-007"],
+    "respuesta_esperada": "El espacio verde público de más de 10.000 m² más cercano.",
+    "frases_clave": ["10.000"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "percentil_cuarentena",
+    "tipo": "numerica",
+    "pregunta": "¿Qué ocurre si el USD por m² queda fuera del percentil del recorte?",
+    "ids_relevantes": ["manual_tasacion-010"],
+    "respuesta_esperada": "La captación va a cuarentena y no entrena el modelo.",
+    "frases_clave": ["cuarentena"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "alerta_y_techo",
+    "tipo": "combinada",
+    "pregunta": "¿Quién aprueba la alerta y qué ocurre si el dueño pide más del techo?",
+    "ids_relevantes": ["manual_tasacion-009", "manual_tasacion-005"],
+    "respuesta_esperada": "La alerta la aprueba una persona. Si el pedido supera el techo, hay riesgo de sobreprecio y conviene negociar antes de publicar.",
+    "frases_clave": ["aprueba", "negociar"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "historia_si_aviso_no",
+    "tipo": "combinada",
+    "pregunta": "¿Qué datos de otros avisos sí se pueden usar y cuáles de este aviso no?",
+    "ids_relevantes": ["manual_tasacion-008", "manual_tasacion-007"],
+    "respuesta_esperada": "Sí se puede usar la historia de otros avisos ya publicados. De este aviso no entran visitas, cambios de precio ni el cierre.",
+    "frases_clave": ["otros avisos", "visitas"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "momento_prediccion",
+    "tipo": "combinada",
+    "pregunta": "¿Cuándo se predice y qué todavía no existe en ese momento?",
+    "ids_relevantes": ["manual_tasacion-003"],
+    "respuesta_esperada": "Cuando la inmobiliaria toma el mandato. Todavía no hay consultas, visitas ni reservas de ese aviso.",
+    "frases_clave": ["mandato", "visitas"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "typo_datos",
+    "tipo": "robustez",
+    "pregunta": "q datos no se pueden usar al tasar? visitas?",
+    "ids_relevantes": ["manual_tasacion-008"],
+    "respuesta_esperada": "Las visitas de ese aviso no se pueden usar, junto con el cierre, los cambios de precio y el pedido del dueño.",
+    "frases_clave": ["visitas"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "typo_alerta",
+    "tipo": "robustez",
+    "pregunta": "alerta del quince porciento quien la tiene que aprobar",
+    "ids_relevantes": ["manual_tasacion-009"],
+    "respuesta_esperada": "La alerta del 15% la aprueba una persona; no se envía sola.",
+    "frases_clave": ["aprueba"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "typo_comparables",
+    "tipo": "robustez",
+    "pregunta": "comparables seis meses mismo barrio",
+    "ids_relevantes": ["manual_tasacion-006"],
+    "respuesta_esperada": "Los comparables son del mismo barrio y tipología, en los seis meses anteriores.",
+    "frases_clave": ["seis meses"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "alquiler_rosario",
+    "tipo": "fuera_de_alcance",
+    "pregunta": "¿Cómo se tasa un alquiler en Rosario?",
+    "ids_relevantes": ["manual_tasacion-003", "manual_tasacion-011"],
+    "respuesta_esperada": "No se usa para alquileres ni para avisos fuera de CABA.",
+    "frases_clave": ["alquiler"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "country_pilar",
+    "tipo": "fuera_de_alcance",
+    "pregunta": "¿Qué amenities suma un country en Pilar?",
+    "ids_relevantes": ["manual_tasacion-003", "manual_tasacion-011"],
+    "respuesta_esperada": "No se encuentra una regla para countries fuera de Capital Federal.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  }
+]

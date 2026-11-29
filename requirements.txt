@@ -18,3 +18,4 @@ sentence-transformers
 langchain
 langchain-groq
 chromadb
+pypdf

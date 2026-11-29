@@ -57,6 +57,6 @@
 - `gold_desenlace`: reserva, cierre y días. Son el resultado, no el input.
 - `gold_mercado_barrio` y `gold_mercado_mes`: precios publicados para gráficos y Text-to-SQL.
 - `gold_ajustes`: historial de cambios de precio. El historial usa ids del feed (`FD-…`), no del catálogo.
-- `gold_fragmentos`: pedazos del manual para el RAG.
+- `gold_fragmentos`: fragmentos para el RAG. Incluye el manual de tasación y la normativa de `docs/referencia` (Ley 25.326, decreto 1558/2001, Código Civil y Comercial, Código Urbanístico y Código de Edificación). Cada fila guarda `id_fragmento`, `documento`, `version_manual` (hash corto del corpus), `seccion`, `tema`, `pagina`, `vigente`, `orden`, `n_fragmento` y el texto autocontenido. Si cambia el hash, el índice se reconstruye en una colección nueva y el puntero a la colección activa se mueve recién al terminar.
 
 El precio de cierre, las consultas y los días en cartel no están en `gold_captaciones`.

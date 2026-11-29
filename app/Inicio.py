@@ -50,18 +50,18 @@ def pagina_inicio() -> None:
         fila_2 = TARJETAS_BENTO[2:]
 
         with st.container():
-            for col, tarjeta in zip(st.columns(2, gap="small"), fila_1):
+            for orden, (col, tarjeta) in enumerate(zip(st.columns(2, gap="small"), fila_1)):
                 with col:
-                    st.markdown(render_tarjeta_bento(tarjeta), unsafe_allow_html=True)
+                    st.markdown(render_tarjeta_bento(tarjeta, orden), unsafe_allow_html=True)
                     st.page_link(
                         PAGINAS_POR_RUTA[tarjeta.href],
                         label=tarjeta.titulo,
                         use_container_width=True,
                     )
 
-            for col, tarjeta in zip(st.columns(3, gap="small"), fila_2):
+            for orden, (col, tarjeta) in enumerate(zip(st.columns(3, gap="small"), fila_2), start=2):
                 with col:
-                    st.markdown(render_tarjeta_bento(tarjeta), unsafe_allow_html=True)
+                    st.markdown(render_tarjeta_bento(tarjeta, orden), unsafe_allow_html=True)
                     st.page_link(
                         PAGINAS_POR_RUTA[tarjeta.href],
                         label=tarjeta.titulo,

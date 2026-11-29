@@ -116,11 +116,12 @@ def render_hero_inicio(logo_path: Path) -> str:
     )
 
 
-def render_tarjeta_bento(tarjeta: TarjetaBento) -> str:
+def render_tarjeta_bento(tarjeta: TarjetaBento, orden: int = 0) -> str:
     """Construye el HTML de una tarjeta individual del Bento Grid (para usar con st.page_link)."""
     icono_svg = ICONOS.get(tarjeta.id_icono, "")
+    demora = 0.12 + orden * 0.07
     return (
-        "<div class='bento-card bento-item'>"
+        f"<div class='bento-card bento-item' style='animation-delay:{demora:.2f}s'>"
         f"<span class='bento-icon'>{icono_svg}</span>"
         "<div class='bento-content'>"
         f"<div class='bento-title'>{tarjeta.titulo}</div>"
@@ -139,10 +140,11 @@ def render_bento_inicio(logo_path: Path) -> str:
         ),
     ]
 
-    for tarjeta in TARJETAS_BENTO:
+    for orden, tarjeta in enumerate(TARJETAS_BENTO):
         icono_svg = ICONOS.get(tarjeta.id_icono, "")
+        demora = 0.12 + orden * 0.07
         partes.append(
-            f"<a class='bento-card bento-item bento-span-{tarjeta.columnas}' href='{tarjeta.href}' target='_self'>"
+            f"<a class='bento-card bento-item bento-span-{tarjeta.columnas}' href='{tarjeta.href}' target='_self' style='animation-delay:{demora:.2f}s'>"
             f"<span class='bento-icon'>{icono_svg}</span>"
             "<div class='bento-content'>"
             f"<div class='bento-title'>{tarjeta.titulo}</div>"

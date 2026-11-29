@@ -1,0 +1,711 @@
+{
+  "en": "2026-11-29T22:13:36.093284+00:00",
+  "generar": false,
+  "casos": 29,
+  "recall_at_k": 0.946,
+  "precision_at_k": 0.295,
+  "filas": [
+    {
+      "id": "datos_prohibidos_directa",
+      "tipo": "directa",
+      "pregunta": "¿Qué datos no se pueden usar al sugerir el precio de una captación?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-002",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-002",
+        "manual_tasacion-008",
+        "manual_tasacion-004",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-008"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "sobreprecio_primero",
+      "tipo": "directa",
+      "pregunta": "¿Qué error conviene evitar primero, el sobreprecio o el subprecio?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-005",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-005",
+        "manual_tasacion-010",
+        "manual_tasacion-004",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-005"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "leer_rango",
+      "tipo": "directa",
+      "pregunta": "¿Cómo se lee el rango que devuelve la herramienta?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-002",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-002",
+        "manual_tasacion-005",
+        "manual_tasacion-009",
+        "manual_tasacion-001"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-005"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "alerta_quien",
+      "tipo": "directa",
+      "pregunta": "¿Cuándo se dispara una alerta y quién la aprueba?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-009",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-009",
+        "manual_tasacion-010",
+        "manual_tasacion-003",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-009"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "ventana_comparables",
+      "tipo": "directa",
+      "pregunta": "¿De qué ventana salen los comparables?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-006",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-006",
+        "manual_tasacion-002",
+        "manual_tasacion-011",
+        "manual_tasacion-007"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-006"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "datos_permitidos",
+      "tipo": "directa",
+      "pregunta": "¿Qué datos sí puede mirar la sugerencia al captar?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-007",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-007",
+        "manual_tasacion-008",
+        "manual_tasacion-011",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-007"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "tipologias_operacion",
+      "tipo": "directa",
+      "pregunta": "¿Para qué tipologías y qué operación sirve la herramienta?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-002",
+      "recall_at_k": 0.5,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-002",
+        "manual_tasacion-011",
+        "manual_tasacion-008",
+        "manual_tasacion-009"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-011"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "auditoria_falla",
+      "tipo": "directa",
+      "pregunta": "¿Qué pasa si la segunda auditoría del dataset falla?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-010",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-010",
+        "manual_tasacion-008",
+        "manual_tasacion-005",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-010"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "cierre_no_entrena",
+      "tipo": "directa",
+      "pregunta": "¿El precio de cierre se usa para entrenar el modelo?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-004",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "ids_recuperados": [
+        "manual_tasacion-004",
+        "manual_tasacion-008",
+        "manual_tasacion-002",
+        "manual_tasacion-010"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-004",
+        "manual_tasacion-008"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "plan_no_mueve",
+      "tipo": "directa",
+      "pregunta": "¿El plan de la inmobiliaria mueve el precio sugerido?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-004",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-004",
+        "manual_tasacion-002",
+        "manual_tasacion-003",
+        "manual_tasacion-007"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-007"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "visitas_para_tasar",
+      "tipo": "parafrasis",
+      "pregunta": "¿Puedo usar visitas o cambios de precio para tasar?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-008",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-008",
+        "manual_tasacion-004",
+        "manual_tasacion-003",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-008"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "ph_contra_depto",
+      "tipo": "parafrasis",
+      "pregunta": "¿Sirve comparar un PH de Palermo con un departamento de Lugano?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-006",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-006",
+        "manual_tasacion-011",
+        "manual_tasacion-002",
+        "manual_tasacion-003"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-006"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "dueno_sobre_techo",
+      "tipo": "parafrasis",
+      "pregunta": "¿Si el dueño pide mucho más que el techo del rango, qué hay que hacer?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-005",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "ids_recuperados": [
+        "manual_tasacion-005",
+        "manual_tasacion-009",
+        "manual_tasacion-002",
+        "manual_tasacion-004"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-005",
+        "manual_tasacion-009"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "no_reemplaza_negociacion",
+      "tipo": "parafrasis",
+      "pregunta": "¿La herramienta reemplaza la negociación con el propietario?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-002",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-002",
+        "manual_tasacion-001",
+        "manual_tasacion-009",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-002"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "no_calcula_un_depto",
+      "tipo": "negativa",
+      "pregunta": "¿Este manual calcula el precio de un departamento en particular?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-001",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-001",
+        "manual_tasacion-006",
+        "manual_tasacion-002",
+        "manual_tasacion-004"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-002"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "comision",
+      "tipo": "negativa",
+      "pregunta": "¿Cuánto hay que cobrarle de comisión a la inmobiliaria?",
+      "responde": true,
+      "cita": false,
+      "fuente": "manual_tasacion-003",
+      "recall_at_k": null,
+      "precision_at_k": null,
+      "ids_recuperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-004",
+        "manual_tasacion-007",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "precio_palermo",
+      "tipo": "fuera_de_alcance",
+      "pregunta": "¿Cuánto vale un departamento en Palermo?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-006",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "ids_recuperados": [
+        "manual_tasacion-006",
+        "manual_tasacion-011",
+        "manual_tasacion-003",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-002",
+        "manual_tasacion-006"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "umbral_15",
+      "tipo": "numerica",
+      "pregunta": "¿A partir de qué desvío se propone alerta?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-009",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-009",
+        "manual_tasacion-002",
+        "manual_tasacion-004",
+        "manual_tasacion-003"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-009"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "ventana_seis_meses",
+      "tipo": "numerica",
+      "pregunta": "¿De cuántos meses es la ventana de comparables?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-006",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-006",
+        "manual_tasacion-007",
+        "manual_tasacion-010",
+        "manual_tasacion-005"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-006"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "verde_10000",
+      "tipo": "numerica",
+      "pregunta": "¿Qué superficie mínima de espacio verde se considera?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-007",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-007",
+        "manual_tasacion-010",
+        "manual_tasacion-011",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-007"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "percentil_cuarentena",
+      "tipo": "numerica",
+      "pregunta": "¿Qué ocurre si el USD por m² queda fuera del percentil del recorte?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-010",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-010",
+        "manual_tasacion-004",
+        "manual_tasacion-006",
+        "manual_tasacion-003"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-010"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "alerta_y_techo",
+      "tipo": "combinada",
+      "pregunta": "¿Quién aprueba la alerta y qué ocurre si el dueño pide más del techo?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-009",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "ids_recuperados": [
+        "manual_tasacion-009",
+        "manual_tasacion-005",
+        "manual_tasacion-004",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-009",
+        "manual_tasacion-005"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "historia_si_aviso_no",
+      "tipo": "combinada",
+      "pregunta": "¿Qué datos de otros avisos sí se pueden usar y cuáles de este aviso no?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-008",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "ids_recuperados": [
+        "manual_tasacion-008",
+        "manual_tasacion-006",
+        "manual_tasacion-003",
+        "manual_tasacion-007"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-008",
+        "manual_tasacion-007"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "momento_prediccion",
+      "tipo": "combinada",
+      "pregunta": "¿Cuándo se predice y qué todavía no existe en ese momento?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-003",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-004",
+        "manual_tasacion-007",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-003"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "typo_datos",
+      "tipo": "robustez",
+      "pregunta": "q datos no se pueden usar al tasar? visitas?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-008",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-008",
+        "manual_tasacion-003",
+        "manual_tasacion-007",
+        "manual_tasacion-005"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-008"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "typo_alerta",
+      "tipo": "robustez",
+      "pregunta": "alerta del quince porciento quien la tiene que aprobar",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-009",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-009",
+        "manual_tasacion-002",
+        "manual_tasacion-010",
+        "manual_tasacion-006"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-009"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "typo_comparables",
+      "tipo": "robustez",
+      "pregunta": "comparables seis meses mismo barrio",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-007",
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-007",
+        "manual_tasacion-006",
+        "manual_tasacion-002",
+        "manual_tasacion-003"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-006"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "alquiler_rosario",
+      "tipo": "fuera_de_alcance",
+      "pregunta": "¿Cómo se tasa un alquiler en Rosario?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-003",
+      "recall_at_k": 0.5,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-007",
+        "manual_tasacion-006",
+        "manual_tasacion-004"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-011"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    },
+    {
+      "id": "country_pilar",
+      "tipo": "fuera_de_alcance",
+      "pregunta": "¿Qué amenities suma un country en Pilar?",
+      "responde": true,
+      "cita": true,
+      "fuente": "manual_tasacion-007",
+      "recall_at_k": 0.5,
+      "precision_at_k": 0.25,
+      "ids_recuperados": [
+        "manual_tasacion-007",
+        "manual_tasacion-006",
+        "manual_tasacion-011",
+        "manual_tasacion-002"
+      ],
+      "ids_esperados": [
+        "manual_tasacion-003",
+        "manual_tasacion-011"
+      ],
+      "citas_invalidas": [],
+      "sin_evidencia_suficiente": false,
+      "fidelidad": null,
+      "relevancia": null,
+      "abstencion_ok": null
+    }
+  ]
+}

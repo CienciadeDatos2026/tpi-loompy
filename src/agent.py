@@ -78,7 +78,7 @@ def responder(pregunta: str, on_step: Callable[[dict], None] | None = None) -> d
 
         @tool
         def consultar_manual(pregunta_manual: str) -> str:
-            """Busca en el manual de tasación y cita el fragmento."""
+            """Busca en el manual de tasación y en la normativa de referencia, y cita el fragmento."""
             from src.rag import consultar
             return json.dumps(consultar(pregunta_manual), ensure_ascii=False, default=str)
 
@@ -378,11 +378,13 @@ def _resumir_salida_herramienta(nombre: str, salida: str, error: str | None) -> 
     if nombre == "consultar_manual":
         citas = carga.get("citas") or []
         ids = [c.get("id") for c in citas if c.get("id")]
-        resumen = (
-            f"Se recuperaron {len(citas)} fragmento(s) del manual: {', '.join(ids)}."
-            if citas
-            else "No se encontraron fragmentos relevantes."
-        )
+        if carga.get("sin_evidencia_suficiente"):
+            resumen = "Sin evidencia suficiente en el manual vigente."
+        elif citas:
+            modo = carga.get("modo") or "rag"
+            resumen = f"Se recuperaron {len(citas)} fragmento(s) ({modo}): {', '.join(ids)}."
+        else:
+            resumen = "No se encontraron fragmentos relevantes."
         return resumen, {
             "citas": [
                 {"id": c.get("id"), "titulo": c.get("titulo"), "texto": (c.get("texto") or "")[:220]}

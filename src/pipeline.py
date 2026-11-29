@@ -21,7 +21,6 @@ from src.config import (
     CIUDAD,
     CRM,
     CUBIERTA_HOLGURA,
-    DOCS_INTERNO,
     DUPLICATE_RATE_MAX,
     FEED_DIR,
     GOLD,
@@ -59,6 +58,7 @@ from src.parse import (
     parse_numeros_ar,
     superficie_desde_texto,
 )
+from src.rag.corpus import fragmentar
 
 ALIASES_BARRIO = {
     "PALERMO HOLLYWOOD": "PALERMO",
@@ -136,7 +136,7 @@ def construir_capas(externos: dict) -> dict:
     desenlace = _armar_desenlace(con, pasan)
     mercado_barrio, mercado_mes = _armar_mercado_gold(con)
     ajustes = _armar_ajustes(con)
-    documentos, fragmentos = _fragmentar_manual()
+    documentos, fragmentos = fragmentar()
 
     controles, publica = _auditar_dataset(pasan, mercado_info)
     conteos = {
@@ -149,6 +149,7 @@ def construir_capas(externos: dict) -> dict:
         "sin_aviso": alcance["sin_aviso"],
         "desenlace": int(len(desenlace)),
         "fragmentos": int(len(fragmentos)),
+        "version_manual": None if fragmentos.empty else str(fragmentos["version_manual"].iloc[0]),
     }
     reporte = {
         "patron": "Audit-Write-Audit-Publish",
@@ -998,41 +999,6 @@ def _armar_ajustes(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     ).df()
 
 
-def _fragmentar_manual() -> tuple[pd.DataFrame, pd.DataFrame]:
-    archivos = sorted(DOCS_INTERNO.glob("*.md"))
-    documentos = []
-    fragmentos = []
-    for path in archivos:
-        texto = path.read_text(encoding="utf-8")
-        documentos.append({"fuente": path.name, "texto": texto, "caracteres": len(texto)})
-        titulo = ""
-        for i, bloque in enumerate(_bloques(texto), start=1):
-            primera = bloque.splitlines()[0].lstrip("# ").strip() if bloque.startswith("#") else titulo
-            if bloque.startswith("#"):
-                titulo = primera
-            fragmentos.append({
-                "id_fragmento": f"{path.stem}-{i:03d}",
-                "fuente": path.name,
-                "titulo": titulo or path.stem,
-                "texto": bloque,
-                "n_caracteres": len(bloque),
-            })
-    return pd.DataFrame(documentos), pd.DataFrame(fragmentos)
-
-
-def _bloques(texto: str, limite: int = 900) -> list[str]:
-    import re
-    partes = [p.strip() for p in re.split(r"\n(?=#)", texto) if p.strip()]
-    salida = []
-    for parte in partes:
-        if len(parte) <= limite:
-            salida.append(parte)
-            continue
-        for inicio in range(0, len(parte), limite):
-            pedazo = parte[inicio:inicio + limite].strip()
-            if pedazo:
-                salida.append(pedazo)
-    return salida
 
 
 def _auditar_dataset(pasan: pd.DataFrame, mercado_info: dict) -> tuple[list[dict], bool]:

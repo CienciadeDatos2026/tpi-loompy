@@ -16,6 +16,7 @@ QUARANTINE = SILVER / "cuarentena"
 EXTERNOS = RAW / "externos"
 ARTIFACTS = ROOT / "artifacts"
 DOCS_INTERNO = ROOT / "docs" / "interno"
+DOCS_REFERENCIA = ROOT / "docs" / "referencia"
 
 CATALOGO = RAW / "catalogo_avisos.csv"
 HISTORIAL = RAW / "historial_publicacion.csv"
