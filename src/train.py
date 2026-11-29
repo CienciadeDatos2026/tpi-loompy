@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import duckdb
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.preprocessing import StandardScaler
 
@@ -20,11 +22,21 @@ MODELO_DIR = ARTIFACTS / "modelo_tabular"
 SERVICIO = ARTIFACTS / "modelo_servido.json"
 
 
-def entrenar() -> dict:
+def _cargar_gold() -> pd.DataFrame:
     oro = PUBLISHED / "gold_captaciones.parquet"
-    if not oro.exists():
-        raise FileNotFoundError("No hay Gold publicado. Corré python -m src.pipeline")
-    datos = pd.read_parquet(oro)
+    if oro.exists():
+        return pd.read_parquet(oro)
+    db = PUBLISHED / "gold.duckdb"
+    if db.exists():
+        con = duckdb.connect(str(db), read_only=True)
+        datos = con.execute("SELECT * FROM gold_captaciones").df()
+        con.close()
+        return datos
+    raise FileNotFoundError("No hay Gold publicado. Corré python -m src.pipeline")
+
+
+def entrenar() -> dict:
+    datos = _cargar_gold()
     datos = datos.dropna(subset=[OBJETIVO, "fecha_captacion", "superficie_usable"]).copy()
     datos["pedido_usd_m2"] = datos["precio_pedido_usd"] / datos["superficie_usable"]
     train, test, corte = split_temporal(datos)
@@ -41,18 +53,18 @@ def entrenar() -> dict:
         "linea_base",
     ))
 
-    estado_ridge, pred_ridge = _familia(train, test, y_train, "ridge")
+    estado_ridge, pred_ridge = _familia(train, test, y_train, "ridge", target_relativo=True)
     experimentos.append(_exp(
         "ridge_tabular",
-        "Una recta regularizada con superficie, barrio, comparables y entorno mejora a la mediana.",
+        "Una recta regularizada con features curadas (escalando solo continuas) y target relativo log(y/comparable) mejora a la mediana.",
         y_test,
         pred_ridge,
         "candidata",
     ))
-    estado_hgb, pred_hgb = _familia(train, test, y_train, "hgb")
+    estado_hgb, pred_hgb = _familia(train, test, y_train, "hgb", target_relativo=True)
     experimentos.append(_exp(
         "hgb_tabular",
-        "Un árbol de gradiente captura relaciones no lineales (barrio, metros, subte) que la recta no ve.",
+        "Un árbol de gradiente con features de dominio y target relativo log(y/comparable) captura no linealidades sin sufrir drift temporal.",
         y_test,
         pred_hgb,
         "candidata",
@@ -65,6 +77,18 @@ def entrenar() -> dict:
     for exp in experimentos:
         if exp["id"] == elegido:
             exp["decision"] = "elegido"
+
+    _, pred_hgb_raw = _familia(train, test, y_train, "hgb", target_relativo=False)
+    experimentos.append({
+        "id": "hgb_tabular_sin_relativizar",
+        "hipotesis": "Predecir USD/m² directo con HGB alcanza sin relativizar al comparable del barrio.",
+        **metricas(y_test, pred_hgb_raw),
+        "decision": "descartado",
+        "comentario": (
+            "Los árboles no extrapolan ante drift temporal de precios en USD (en Jun-Jul 2026 confunden "
+            "barrios que suben con hojas de barrios más caros). Relativizar al comparable resuelve el problema."
+        ),
+    })
 
     pred_neg = _negativo(train, test, y_train, "ridge" if elegido == "ridge_tabular" else "hgb")
     met_neg = metricas(y_test, pred_neg)
@@ -124,6 +148,7 @@ def entrenar() -> dict:
         "objetivo": "USD por m² de la tasación de la inmobiliaria",
         "modelo_elegido": elegido,
         "experimentos": experimentos,
+        "importancia_features": _importancia(estado, test, y_test),
         "error_por_barrio": _por_grupo(test, pred_elegido, "barrio"),
         "error_por_tipologia": _por_grupo(test, pred_elegido, "tipologia"),
     }
@@ -146,27 +171,60 @@ def _baseline(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
     return pred.to_numpy(dtype=float)
 
 
-def _familia(train, test, y_train, familia: str):
+def _comparable(frame: pd.DataFrame, mediana: float) -> np.ndarray:
+    if "comparable_usd_m2" not in frame.columns:
+        return np.full(len(frame), mediana, dtype=float)
+    serie = pd.to_numeric(frame["comparable_usd_m2"], errors="coerce").fillna(mediana)
+    return np.clip(serie.to_numpy(dtype=float), 1.0, None)
+
+
+def _escalar(x: np.ndarray, estado: dict, ajustar: bool = False) -> np.ndarray:
+    scaler = estado.get("scaler")
+    if scaler is None:
+        return x
+    idx = estado.get("idx_continuas")
+    x_out = x.copy()
+    if idx:
+        if ajustar:
+            x_out[:, idx] = scaler.fit_transform(x_out[:, idx])
+        else:
+            x_out[:, idx] = scaler.transform(x_out[:, idx])
+        return x_out
+    return scaler.fit_transform(x_out) if ajustar else scaler.transform(x_out)
+
+
+def _familia(train, test, y_train, familia: str, target_relativo: bool = True):
     estado = ajustar_tabular(train)
     imputar = familia == "ridge"
     tabla_train = matriz(train, estado, imputar=imputar)
     fijar_columnas(estado, tabla_train)
     tabla_train = matriz(train, estado, imputar=imputar)
     tabla_test = matriz(test, estado, imputar=imputar)
+    continuas = set(estado.get("columnas_continuas") or [])
+    estado["idx_continuas"] = [i for i, c in enumerate(estado["columnas_modelo"]) if c in continuas]
     modelo = _estimador(familia)
     x_train = tabla_train.to_numpy(dtype=float)
     x_test = tabla_test.to_numpy(dtype=float)
     if familia == "ridge":
-        scaler = StandardScaler()
-        x_train = scaler.fit_transform(x_train)
-        x_test = scaler.transform(x_test)
-        estado["scaler"] = scaler
+        estado["scaler"] = StandardScaler()
+        x_train = _escalar(x_train, estado, ajustar=True)
+        x_test = _escalar(x_test, estado, ajustar=False)
     else:
         estado["scaler"] = None
-    modelo.fit(x_train, y_train)
+    comp_med = float(pd.to_numeric(train["comparable_usd_m2"], errors="coerce").median())
+    estado["target_relativo"] = bool(target_relativo)
+    estado["comparable_mediana"] = comp_med
+    if target_relativo:
+        comp_tr = _comparable(train, comp_med)
+        comp_te = _comparable(test, comp_med)
+        modelo.fit(x_train, np.log(np.clip(y_train, 1.0, None) / comp_tr))
+        pred = np.exp(modelo.predict(x_test)) * comp_te
+    else:
+        modelo.fit(x_train, y_train)
+        pred = modelo.predict(x_test)
     estado["modelo"] = modelo
     estado["imputar"] = imputar
-    return estado, modelo.predict(x_test)
+    return estado, pred
 
 
 def _negativo(train, test, y_train, familia: str) -> np.ndarray:
@@ -176,15 +234,20 @@ def _negativo(train, test, y_train, familia: str) -> np.ndarray:
     fijar_columnas(estado, tabla_train)
     tabla_train = matriz(train, estado, imputar=imputar)
     tabla_test = matriz(test, estado, imputar=imputar)
+    continuas = set(estado.get("columnas_continuas") or [])
+    estado["idx_continuas"] = [i for i, c in enumerate(estado["columnas_modelo"]) if c in continuas]
     modelo = _estimador(familia)
     x_train = tabla_train.to_numpy(dtype=float)
     x_test = tabla_test.to_numpy(dtype=float)
     if familia == "ridge":
-        scaler = StandardScaler()
-        x_train = scaler.fit_transform(x_train)
-        x_test = scaler.transform(x_test)
-    modelo.fit(x_train, y_train)
-    return modelo.predict(x_test)
+        estado["scaler"] = StandardScaler()
+        x_train = _escalar(x_train, estado, ajustar=True)
+        x_test = _escalar(x_test, estado, ajustar=False)
+    comp_med = float(pd.to_numeric(train["comparable_usd_m2"], errors="coerce").median())
+    comp_tr = _comparable(train, comp_med)
+    comp_te = _comparable(test, comp_med)
+    modelo.fit(x_train, np.log(np.clip(y_train, 1.0, None) / comp_tr))
+    return np.exp(modelo.predict(x_test)) * comp_te
 
 
 def _lab1(train, test) -> np.ndarray:
@@ -209,9 +272,39 @@ def _estimador(familia: str):
 def _predecir(estado: dict, frame: pd.DataFrame) -> np.ndarray:
     tabla = matriz(frame, estado, imputar=estado["imputar"])
     x = tabla.to_numpy(dtype=float)
-    if estado.get("scaler") is not None:
-        x = estado["scaler"].transform(x)
-    return estado["modelo"].predict(x)
+    x = _escalar(x, estado, ajustar=False)
+    pred = estado["modelo"].predict(x)
+    if estado.get("target_relativo"):
+        comp = _comparable(frame, float(estado.get("comparable_mediana", 2600.0)))
+        return np.exp(pred) * comp
+    return pred
+
+
+def _importancia(estado: dict, test: pd.DataFrame, y_test: np.ndarray, top: int = 15) -> list[dict]:
+    tabla = matriz(test, estado, imputar=estado["imputar"])
+    x = _escalar(tabla.to_numpy(dtype=float), estado, ajustar=False)
+    if estado.get("target_relativo"):
+        comp = _comparable(test, float(estado.get("comparable_mediana", 2600.0)))
+        y_eval = np.log(np.clip(y_test, 1.0, None) / comp)
+    else:
+        y_eval = y_test
+    rng = np.random.default_rng(42)
+    n = min(5000, len(x))
+    sub = rng.choice(len(x), size=n, replace=False)
+    res = permutation_importance(
+        estado["modelo"],
+        x[sub],
+        y_eval[sub],
+        n_repeats=5,
+        random_state=42,
+        scoring="neg_mean_absolute_error",
+    )
+    cols = list(tabla.columns)
+    orden = np.argsort(-res.importances_mean)[:top]
+    return [
+        {"feature": cols[int(i)], "importancia": round(float(res.importances_mean[int(i)]), 6)}
+        for i in orden
+    ]
 
 
 def _cuantiles_barrio(barrios, residuos) -> dict:

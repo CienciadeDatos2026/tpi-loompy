@@ -1,5 +1,5 @@
 {
-  "ruta": "artifacts/modelo_texto/modelo.joblib",
-  "familia": "hgb_embeddings",
-  "usa_texto": true
+  "ruta": "artifacts/modelo_tabular/modelo.joblib",
+  "familia": "hgb",
+  "usa_texto": false
 }

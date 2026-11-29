@@ -13,12 +13,13 @@ from feature_engine.outliers import Winsorizer
 
 NUMERICAS = [
     "ambientes",
-    "dormitorios",
     "banos",
-    "m2_totales",
-    "m2_cubiertos",
     "superficie_usable",
     "ratio_cubierta",
+    "m2_por_ambiente",
+    "m2_descubiertos",
+    "lat",
+    "lon",
     "dist_subte_m",
     "dist_verde_m",
     "indice_delito",
@@ -68,9 +69,26 @@ def split_temporal(frame: pd.DataFrame, fraccion_test: float = 0.2):
     return train, test, pd.Timestamp(corte)
 
 
+def _derivar_dominio(datos: pd.DataFrame) -> pd.DataFrame:
+    """Construye features de dominio a partir de columnas ya presentes en Gold."""
+    if "m2_por_ambiente" not in datos.columns:
+        amb = pd.to_numeric(datos["ambientes"], errors="coerce") if "ambientes" in datos.columns else pd.Series(np.nan, index=datos.index)
+        sup = pd.to_numeric(datos["superficie_usable"], errors="coerce") if "superficie_usable" in datos.columns else pd.Series(np.nan, index=datos.index)
+        datos["m2_por_ambiente"] = np.where(amb > 0, sup / amb, np.nan)
+    if "m2_descubiertos" not in datos.columns:
+        m2_tot = pd.to_numeric(datos["m2_totales"], errors="coerce") if "m2_totales" in datos.columns else pd.Series(np.nan, index=datos.index)
+        m2_cub = pd.to_numeric(datos["m2_cubiertos"], errors="coerce") if "m2_cubiertos" in datos.columns else pd.Series(np.nan, index=datos.index)
+        datos["m2_descubiertos"] = np.where(
+            m2_tot.notna() & m2_cub.notna() & (m2_tot <= 1000),
+            np.clip(m2_tot - m2_cub, 0.0, None),
+            np.nan,
+        )
+    return datos
+
+
 def _base(frame: pd.DataFrame, columnas_extra: list[str] | None = None) -> pd.DataFrame:
     columnas = NUMERICAS + CATEGORICAS + (columnas_extra or [])
-    datos = frame.copy()
+    datos = _derivar_dominio(frame.copy())
     for columna in columnas:
         if columna not in datos.columns:
             datos[columna] = np.nan
@@ -112,6 +130,7 @@ def ajustar_tabular(train: pd.DataFrame, columnas_extra: list[str] | None = None
         "winsor": winsor,
         "imputer": imputer,
         "extra": extra,
+        "columnas_continuas": list(NUMERICAS) + list(extra),
         "columnas_modelo": None,
         "_train_sin_imputar": base,
         "_train_imputado": imputado,

@@ -47,6 +47,8 @@ def sugerir(
         "m2_cubiertos": cubiertos if cubiertos else np.nan,
         "superficie_usable": metros,
         "ratio_cubierta": ratio,
+        "lat": lat,
+        "lon": lon,
         "dist_subte_m": _distancia(lat, lon, "subte"),
         "dist_verde_m": _distancia(lat, lon, "verdes"),
         "indice_delito": None if fila_lookup is None else fila_lookup.get("indice_delito"),
