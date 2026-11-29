@@ -1,0 +1,25 @@
+/* Estilos exclusivos de la página Tasador */
+.precio {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--color-accent);
+  margin: 0.25rem 0 0.5rem;
+  letter-spacing: -0.03em;
+}
+.vacio {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-primary);
+  border-radius: 2rem;
+  padding: 1.5rem 1.25rem;
+  color: var(--color-muted);
+}
+
+/* Tarjeta de resultado y expander con el mismo radio que el chat (2rem) */
+[data-testid='stVerticalBlock']:has(
+  > [data-testid='stElementContainer'] .precio
+),
+div[data-testid='stVerticalBlockBorderWrapper']:has(.precio),
+[data-testid='stExpander'] {
+  border-radius: 2rem !important;
+}

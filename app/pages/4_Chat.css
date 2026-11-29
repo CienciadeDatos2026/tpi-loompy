@@ -1,0 +1,308 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root {
+  --claude-bg: #ffffff;
+  --claude-surface: #ffffff;
+  --claude-subtle: #f3f1ea;
+  --claude-user: #eeece4;
+  --claude-border: #e5e1d8;
+  --claude-border-strong: #d5cfc2;
+  --claude-ink: #1f1e1d;
+  --claude-muted: #6b675f;
+  --claude-accent: #a72424;
+  --claude-accent-soft: #f9ecea;
+}
+
+/* Lienzo cálido y columna centrada tipo Claude */
+.stApp {
+  background: var(--claude-bg) !important;
+  color: var(--claude-ink) !important;
+}
+.block-container {
+  max-width: 780px !important;
+  padding-top: 1.4rem !important;
+  padding-bottom: 5rem !important;
+}
+
+/* Pantalla vacía centrada estilo Claude */
+.claude-hero {
+  text-align: center;
+  padding: 3.2rem 1rem 1.8rem;
+}
+.claude-hero h1 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 2.25rem !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--claude-ink) !important;
+  margin: 0 0 0.65rem 0 !important;
+}
+.claude-hero p {
+  font-size: 0.95rem;
+  color: var(--claude-muted);
+  max-width: 520px;
+  margin: 0 auto 1.25rem;
+  line-height: 1.5;
+}
+
+/* Botones de sugerencia suaves (sin borde grueso ni sombra dura) */
+.stApp div.stButton > button {
+  background: var(--claude-surface) !important;
+  color: var(--claude-ink) !important;
+  border: 1px solid var(--claude-border) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 1px 2px rgba(31, 30, 29, 0.04) !important;
+  padding: 0.65rem 0.85rem !important;
+  font-weight: 500 !important;
+  font-size: 0.86rem !important;
+  text-align: left !important;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease !important;
+}
+.stApp div.stButton > button:hover {
+  background: var(--claude-subtle) !important;
+  border-color: var(--claude-border-strong) !important;
+}
+.stApp div.stButton > button:active {
+  transform: translateY(0.5px) !important;
+  box-shadow: none !important;
+}
+.stApp div.stButton > button * {
+  color: var(--claude-ink) !important;
+}
+
+/* Mensajes: usuario en burbuja cálida, asistente limpio sobre el lienzo */
+[data-testid='stChatMessage'] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.55rem 0 !important;
+  margin-bottom: 0.4rem !important;
+  gap: 0.85rem !important;
+}
+[data-testid='stChatMessage']:has([data-testid='chatAvatarIcon-user']) {
+  background: var(--claude-user) !important;
+  border: 1px solid var(--claude-border) !important;
+  border-radius: 2rem !important;
+  padding: 0.85rem 1.15rem !important;
+  margin: 0.65rem 0 0.9rem !important;
+}
+[data-testid='stChatMessage'] p,
+[data-testid='stChatMessage'] li {
+  font-size: 0.97rem !important;
+  line-height: 1.65 !important;
+  color: var(--claude-ink) !important;
+}
+
+/* Bloque de pensamiento / herramientas tipo Claude */
+[data-testid='stChatMessage'] [data-testid='stExpander'],
+[data-testid='stChatMessage'] [data-testid='stStatusWidget'] {
+  background: var(--claude-subtle) !important;
+  border: 1px solid var(--claude-border) !important;
+  border-radius: 2rem !important;
+  box-shadow: none !important;
+  margin-bottom: 0.85rem !important;
+  overflow: hidden !important;
+}
+[data-testid='stChatMessage'] [data-testid='stExpander'] details,
+[data-testid='stChatMessage'] [data-testid='stStatusWidget'] details {
+  border: none !important;
+  border-radius: inherit !important;
+}
+[data-testid='stChatMessage'] [data-testid='stExpander'] summary,
+[data-testid='stChatMessage'] [data-testid='stStatusWidget'] summary {
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  color: var(--claude-muted) !important;
+}
+
+/* Línea de tiempo minimalista dentro del bloque de pensamiento */
+.cl-step {
+  position: relative;
+  padding: 0.4rem 0 0.55rem 1rem;
+  margin: 0.25rem 0 0.25rem 0.35rem;
+  border-left: 1.5px solid var(--claude-border-strong);
+}
+.cl-step:last-child {
+  padding-bottom: 0.2rem;
+}
+.cl-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+.cl-dot {
+  position: absolute;
+  left: -5px;
+  top: 0.62rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--claude-border-strong);
+}
+.cl-dot--tool {
+  background: var(--claude-accent);
+}
+.cl-step-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--claude-ink);
+}
+.cl-step-time {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--claude-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cl-step-thought {
+  font-size: 0.84rem;
+  color: var(--claude-muted);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.cl-tool-card {
+  margin-top: 0.35rem;
+  background: var(--claude-surface);
+  border: 1px solid var(--claude-border);
+  border-radius: 2rem;
+  padding: 0.55rem 0.75rem;
+}
+.cl-tool-args {
+  font-size: 0.76rem;
+  color: var(--claude-muted);
+  margin-bottom: 0.25rem;
+  word-break: break-word;
+}
+.cl-tool-args code {
+  background: var(--claude-subtle);
+  color: var(--claude-ink);
+  padding: 0.1rem 0.4rem;
+  border-radius: 2rem;
+}
+.cl-tool-result {
+  font-size: 0.83rem;
+  color: var(--claude-ink);
+  line-height: 1.45;
+}
+.cl-cite-list {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.cl-cite {
+  background: var(--claude-bg);
+  border: 1px solid var(--claude-border);
+  border-radius: 2rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.79rem;
+  color: var(--claude-ink);
+}
+.cl-cite span {
+  display: block;
+  color: var(--claude-muted);
+  margin-top: 0.1rem;
+}
+
+/* Badges discretos */
+.cl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--claude-border);
+  background: var(--claude-surface);
+  color: var(--claude-muted);
+}
+.cl-pill--ml {
+  color: var(--claude-accent);
+  background: var(--claude-accent-soft);
+  border-color: #ebc9c5;
+}
+.cl-pill--sql {
+  color: #294c7a;
+  background: #eff4fb;
+  border-color: #d2e0f3;
+}
+.cl-pill--rag {
+  color: #27583b;
+  background: #eff7f1;
+  border-color: #cfe5d5;
+}
+.cl-pill--alert {
+  color: #8a4b08;
+  background: #fdf4e7;
+  border-color: #efd8b5;
+}
+
+/* Pie sutil de respuesta */
+.cl-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--claude-border);
+}
+.cl-footer-left,
+.cl-footer-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--claude-muted);
+}
+
+/* Composer flotante estilo Claude */
+[data-testid='stBottom'],
+[data-testid='stBottom'] > div {
+  background: transparent !important;
+}
+[data-testid='stBottomBlockContainer'] {
+  background: linear-gradient(
+    to top,
+    var(--claude-bg) 78%,
+    rgba(255, 255, 255, 0)
+  ) !important;
+  padding-top: 0.75rem !important;
+}
+[data-testid='stChatInput'] {
+  max-width: 780px !important;
+  margin: 0 auto !important;
+}
+[data-testid='stChatInput'] > div {
+  background: var(--claude-surface) !important;
+  border: 1px solid var(--claude-border-strong) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 4px 18px rgba(31, 30, 29, 0.06) !important;
+  padding: 0.2rem 0.35rem !important;
+}
+[data-testid='stChatInput'] > div:focus-within {
+  border-color: var(--claude-accent) !important;
+  box-shadow: 0 4px 20px rgba(167, 36, 36, 0.1) !important;
+}
+[data-testid='stChatInput'] textarea {
+  color: var(--claude-ink) !important;
+  font-size: 0.95rem !important;
+}
+[data-testid='stChatInputSubmitButton'] {
+  background: var(--claude-accent) !important;
+  color: #ffffff !important;
+  border-radius: 2rem !important;
+}
+
+[data-testid='stBaseButton-secondary'] {
+  border-radius: 2rem !important;
+}
