@@ -1,0 +1,326 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
+
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  --color-primary: #333333;
+  --color-accent: #a72424;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-input: #f0f0f0;
+  --color-muted: #5a5a5a;
+  --color-placeholder: #8e8e8e;
+
+  /* Radios fallback (Safari / Firefox sin corner-shape: squircle) */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 12px;
+}
+
+@supports (corner-shape: squircle) {
+  * {
+    corner-shape: squircle;
+  }
+
+  :root {
+    --radius-sm: 1rem;
+    --radius-md: 2rem;
+    --radius-lg: 4rem;
+    --radius-pill: 4rem;
+  }
+
+  /* Mantener spinners circulares (evita que * { corner-shape: squircle } los vuelva cuadrados) */
+  [data-testid='stSpinner'] *,
+  [data-testid='stSpinnerIcon'],
+  [data-testid='stExpander'] summary *,
+  [data-testid='stStatusWidget'] summary *,
+  [role='progressbar'] {
+    corner-shape: round !important;
+  }
+}
+
+html,
+body,
+[class*='css'],
+.stApp,
+button,
+input,
+textarea,
+select {
+  font-family:
+    'Manrope',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif !important;
+  color: var(--color-primary);
+}
+
+.stApp {
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Manrope', sans-serif !important;
+  letter-spacing: -0.02em;
+  color: var(--color-primary) !important;
+  font-weight: 700 !important;
+  margin-bottom: 0.5rem !important; /* 8px gap */
+}
+
+.block-container {
+  padding-top: 1.5rem;
+  max-width: 1120px;
+}
+
+/* Sidebar flotante fijo y no colapsable (visible fuera de Inicio) */
+section[data-testid='stSidebar'] {
+  background: white !important;
+  border-right: none !important;
+  box-shadow: none !important;
+  width: 236px !important;
+  min-width: 236px !important;
+  max-width: 236px !important;
+  transform: none !important;
+  margin-left: 0 !important;
+  padding: 1rem 1rem 1rem 1rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+section[data-testid='stSidebar'] > div[data-testid='stSidebarContent'] {
+  background: var(--color-surface) !important;
+  border: 1.5px solid var(--color-input) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 2px 12px rgba(51, 51, 51, 0.05) !important;
+  height: auto !important;
+  max-height: calc(100vh - 3rem) !important;
+  padding: 1rem 0.5rem !important;
+}
+
+/* Ocultar controles de colapso/expansión y encabezado vacío para impedir ocultar el sidebar */
+[data-testid='stSidebarHeader'],
+[data-testid='stSidebarCollapseButton'],
+[data-testid='stSidebarCollapsedControl'],
+[data-testid='stExpandSidebarButton'],
+[data-testid='collapsedControl'],
+[data-testid='stSidebarNavSeparator'],
+[data-testid='stSidebarUserContent'] {
+  display: none !important;
+}
+
+/* Navegación del sidebar */
+[data-testid='stSidebarNav'] {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+  max-height: none !important;
+}
+[data-testid='stSidebarNavItems'] {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+[data-testid='stSidebarNav'] a {
+  border-radius: var(--radius-pill) !important;
+  color: var(--color-primary) !important;
+  border: 1px solid transparent !important;
+  padding: 0.5rem 0.5rem !important;
+  margin-bottom: 4px !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+}
+[data-testid='stSidebarNav'] li:last-child a {
+  margin-bottom: 0 !important;
+}
+[data-testid='stSidebarNav'] a span {
+  color: var(--color-primary) !important;
+}
+[data-testid='stSidebarNav'] a:hover {
+  background: var(--color-input) !important;
+  /* border: 1px solid var(--color-primary) !important; */
+}
+[data-testid='stSidebarNav'] a[aria-current='page'] {
+  background: var(--color-accent) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--color-primary) !important;
+  box-shadow: 0 2px 0 0 var(--color-primary) !important;
+  font-weight: 600 !important;
+}
+[data-testid='stSidebarNav'] a[aria-current='page'] span {
+  color: #ffffff !important;
+}
+[data-testid='stSidebar'] hr {
+  border-color: #e0e0e0 !important;
+}
+
+header[data-testid='stHeader'] {
+  background: transparent;
+}
+#MainMenu,
+footer,
+[data-testid='stToolbarActions'],
+[data-testid='stAppDeployButton'],
+[data-testid='stMainMenu'],
+[data-testid='stDecoration'],
+header[data-testid='stHeader'] [data-testid='stStatusWidget'],
+[data-testid='stToolbar'] [data-testid='stStatusWidget'] {
+  display: none !important;
+}
+
+/* Botones primarios y secundarios: Border 1px Primary + Shadow 0 2px 0 0 Primary */
+div.stButton > button,
+div.stFormSubmitButton > button {
+  border: 1px solid var(--color-primary) !important;
+  border-radius: var(--radius-pill) !important;
+  box-shadow: 0 2px 0 0 var(--color-primary) !important;
+  padding: 0.5rem 1.15rem !important;
+  font-weight: 600 !important;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease !important;
+}
+div.stButton > button[kind='primary'],
+div.stFormSubmitButton > button {
+  background: var(--color-accent) !important;
+  color: #ffffff !important;
+}
+div.stButton > button[kind='primary'] *,
+div.stFormSubmitButton > button * {
+  color: #ffffff !important;
+}
+div.stButton > button[kind='secondary'] {
+  background: var(--color-surface) !important;
+  color: var(--color-primary) !important;
+}
+div.stButton > button[kind='secondary'] * {
+  color: var(--color-primary) !important;
+}
+div.stButton > button:active,
+div.stFormSubmitButton > button:active {
+  transform: translateY(1px) !important;
+  box-shadow: 0 1px 0 0 var(--color-primary) !important;
+}
+
+/* Inputs con fondo gris claro (#f0f0f0), radio redondeado y jerarquía de gaps */
+[data-testid='stWidgetLabel'] {
+  margin-bottom: 4px !important;
+}
+[data-testid='stWidgetLabel'] p {
+  color: var(--color-primary) !important;
+  font-weight: 600 !important;
+  font-size: 0.95rem !important;
+}
+[data-baseweb='input'],
+[data-baseweb='select'] > div,
+[data-baseweb='textarea'] {
+  background-color: var(--color-input) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--color-primary) !important;
+}
+[data-baseweb='input'] input,
+[data-baseweb='textarea'] textarea,
+[data-baseweb='select'] span {
+  color: var(--color-primary) !important;
+}
+[data-baseweb='input'] input::placeholder,
+[data-baseweb='textarea'] textarea::placeholder {
+  color: var(--color-placeholder) !important;
+}
+[data-baseweb='input']:focus-within,
+[data-baseweb='select'] > div:focus-within,
+[data-baseweb='textarea']:focus-within {
+  border-color: var(--color-primary) !important;
+  background-color: #ffffff !important;
+}
+[data-testid='stNumberInput'] button {
+  color: var(--color-primary) !important;
+}
+
+/* Links: Underline */
+.main a,
+[data-testid='stPageLink-NavLink'] {
+  color: var(--color-primary) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  font-weight: 600 !important;
+}
+[data-testid='stPageLink-NavLink'] p,
+[data-testid='stPageLink-NavLink'] span {
+  color: var(--color-primary) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  font-weight: 600 !important;
+}
+
+/* Métricas */
+[data-testid='stMetricValue'] {
+  color: var(--color-accent) !important;
+  font-weight: 700 !important;
+}
+[data-testid='stMetricLabel'] {
+  color: var(--color-muted) !important;
+  font-weight: 600 !important;
+}
+
+/* Tipografía auxiliar y estados compartidos */
+.sub {
+  color: var(--color-muted);
+  font-size: 0.98rem;
+  margin: 0 0 1rem;
+}
+.kicker {
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.25rem;
+}
+.alerta {
+  background: #fdeceb;
+  border: 1px solid var(--color-primary);
+  border-left: 4px solid var(--color-accent);
+  box-shadow: 0 2px 0 0 var(--color-primary);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  margin: 0.5rem 0;
+}
+.ok {
+  background: #eef6ef;
+  border: 1px solid var(--color-primary);
+  border-left: 4px solid #2f6b45;
+  box-shadow: 0 2px 0 0 var(--color-primary);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  margin: 0.5rem 0;
+}
+
+/* Contenedores y formularios */
+[data-testid='stForm'],
+div[data-testid='stVerticalBlockBorderWrapper'],
+[data-testid='stExpander'] {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-primary) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 2px 0 0 var(--color-primary) !important;
+}
+[data-testid='stExpander'] {
+  overflow: hidden !important;
+}
+[data-testid='stExpander'] details {
+  border: none !important;
+  border-radius: inherit !important;
+}
+[data-testid='stForm'] {
+  padding: 1.25rem !important;
+}

@@ -17,26 +17,14 @@ estilo_mod = importlib.reload(estilo_mod)
 iconos_mod = importlib.reload(iconos_mod)
 
 LOGO = estilo_mod.LOGO
+cargar_css = estilo_mod.cargar_css
 iniciar_base = estilo_mod.iniciar_base
 TARJETAS_BENTO = iconos_mod.TARJETAS_BENTO
 render_bento_inicio = iconos_mod.render_bento_inicio
 render_hero_inicio = iconos_mod.render_hero_inicio
 render_tarjeta_bento = iconos_mod.render_tarjeta_bento
 
-
-OCULTAR_SIDEBAR_INICIO_CSS = """
-<style>
-section[data-testid='stSidebar'],
-[data-testid='stSidebar'],
-[data-testid='stSidebarCollapsedControl'],
-[data-testid='collapsedControl'],
-[data-testid='stExpandSidebarButton'] {
-  display: none !important;
-  width: 0 !important;
-  min-width: 0 !important;
-}
-</style>
-"""
+INICIO_CSS = Path(__file__).with_suffix(".css")
 
 PAGINAS_POR_RUTA: dict[str, object] = {}
 
@@ -102,7 +90,7 @@ if hasattr(st, "navigation") and hasattr(st, "Page"):
         ]
     )
     if navegacion.title == "Inicio":
-        st.markdown(OCULTAR_SIDEBAR_INICIO_CSS, unsafe_allow_html=True)
+        cargar_css(INICIO_CSS)
 
     st.session_state["_en_router"] = True
     try:
@@ -110,5 +98,5 @@ if hasattr(st, "navigation") and hasattr(st, "Page"):
     finally:
         st.session_state["_en_router"] = False
 else:
-    st.markdown(OCULTAR_SIDEBAR_INICIO_CSS, unsafe_allow_html=True)
+    cargar_css(INICIO_CSS)
     pagina_inicio()

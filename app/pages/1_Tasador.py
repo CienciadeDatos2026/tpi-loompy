@@ -8,13 +8,14 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from app.estilo import aplicar, miles, plata
+from app.estilo import aplicar, cargar_css, miles, plata
 from src.config import PUBLISHED
 
 aplicar(
     "Tasador",
     "Cargá el inmueble. El precio a publicar sale a la derecha. Lo que pide el dueño se compara, no entra en la cuenta.",
 )
+cargar_css(Path(__file__).with_suffix(".css"))
 
 lookup = PUBLISHED / "lookup_tasador.parquet"
 if not lookup.exists():

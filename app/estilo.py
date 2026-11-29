@@ -10,16 +10,24 @@ ROJO = "#a72424"
 NEGRO = "#333333"
 CREMA = "#f0f0f0"
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
+APP_DIR = Path(__file__).resolve().parent
+STATIC_DIR = APP_DIR / "static"
 LOGO = STATIC_DIR / "logo.png"
-ESTILO_CSS = STATIC_DIR / "estilo.css"
+GLOBALS_CSS = APP_DIR / "globals.css"
 
 
-def leer_css() -> str:
-    """Lee la hoja de estilos externa desde app/static/estilo.css."""
-    if ESTILO_CSS.exists():
-        return f"<style>\n{ESTILO_CSS.read_text(encoding='utf-8')}\n</style>"
+def leer_css(ruta: Path = GLOBALS_CSS) -> str:
+    """Lee una hoja de estilos externa y la envuelve en <style>."""
+    if ruta.exists():
+        return f"<style>\n{ruta.read_text(encoding='utf-8')}\n</style>"
     return ""
+
+
+def cargar_css(ruta: Path = GLOBALS_CSS) -> None:
+    """Inyecta una hoja de estilos externa en la página actual."""
+    css = leer_css(ruta)
+    if css:
+        st.markdown(css, unsafe_allow_html=True)
 
 
 CSS = leer_css()
@@ -33,7 +41,7 @@ def iniciar_base(titulo_pagina: str = "LoomPy") -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    st.markdown(leer_css(), unsafe_allow_html=True)
+    cargar_css(GLOBALS_CSS)
 
 
 def aplicar(titulo: str, bajada: str) -> None:
