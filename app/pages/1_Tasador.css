@@ -10,16 +10,16 @@
 .vacio {
   background: var(--color-surface);
   border: 1px dashed var(--color-primary);
-  border-radius: 2rem;
+  border-radius: var(--radius-md);
   padding: 1.5rem 1.25rem;
   color: var(--color-muted);
 }
 
-/* Tarjeta de resultado y expander con el mismo radio que el chat (2rem) */
+/* Tarjeta de resultado y expander con el mismo radio que el chat */
 [data-testid='stVerticalBlock']:has(
   > [data-testid='stElementContainer'] .precio
 ),
 div[data-testid='stVerticalBlockBorderWrapper']:has(.precio),
 [data-testid='stExpander'] {
-  border-radius: 2rem !important;
+  border-radius: var(--radius-md) !important;
 }

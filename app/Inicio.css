@@ -58,7 +58,7 @@ section[data-testid='stSidebar'],
 .main a.bento-card {
   background: var(--color-surface);
   border: 1.5px solid var(--color-input);
-  border-radius: 4rem;
+  border-radius: var(--radius-lg);
   box-shadow: 0 2px 0 0 var(--color-input);
   padding: 1.75rem 1.9rem;
   display: flex;
