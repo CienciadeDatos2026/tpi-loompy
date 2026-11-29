@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loompy · Mapa del flujo</title>
+<style>
+  :root {
+    --bg: #0c1424;
+    --bg-2: #121b2e;
+    --linea: rgba(255, 255, 255, 0.08);
+    --texto: #f4f7fb;
+    --muted: #93a0b5;
+    --c0: #b7c1d1;
+    --c1: #2eb8b0;
+    --c2: #8fce4a;
+    --c3: #b07cff;
+    --c4: #f0a03a;
+    --c5: #ff5d8f;
+    --oro: #f5c451;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--texto);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 80% -10%, rgba(255, 93, 143, 0.08), transparent 60%),
+      radial-gradient(800px 380px at 10% 0%, rgba(46, 184, 176, 0.07), transparent 55%),
+      var(--bg);
+  }
+
+  .pagina {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 42px 28px 64px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  header h1 span {
+    color: #8ea0bb;
+    font-weight: 450;
+  }
+
+  .bajada {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .mapa-wrap {
+    margin-top: 18px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  svg.mapa {
+    display: block;
+    width: 1240px;
+    height: auto;
+    min-width: 1240px;
+  }
+
+  svg.mapa [data-id] { cursor: pointer; }
+  svg.mapa [data-line] { transition: opacity 0.18s ease; }
+
+  svg.mapa.activo [data-line] { opacity: 0.18; }
+  svg.mapa.activo [data-line].on { opacity: 1; }
+
+  svg.mapa .nodo.on .pto { stroke-width: 6; }
+  svg.mapa .nodo:focus { outline: none; }
+  svg.mapa .nodo:focus-visible .pto {
+    stroke: #fff;
+  }
+
+  .leyenda {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  .leyenda button {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .leyenda button:hover,
+  .leyenda button.activo {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--linea);
+  }
+
+  .leyenda button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .num {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #101826;
+  }
+
+  .leyenda .e0 { background: var(--c0); }
+  .leyenda .e1 { background: var(--c1); color: #062422; }
+  .leyenda .e2 { background: var(--c2); color: #17240c; }
+  .leyenda .e3 { background: var(--c3); color: #1c1030; }
+  .leyenda .e4 { background: var(--c4); color: #2a1a04; }
+  .leyenda .e5 { background: var(--c5); color: #2a0b16; }
+
+  .leyenda strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .leyenda small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .lectura {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+  }
+
+  .lectura article {
+    background: var(--bg-2);
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+  }
+
+  .lectura .paso {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lectura h2 {
+    margin: 10px 0 6px;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .lectura p,
+  .detalle p {
+    margin: 0;
+    color: #d5deec;
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .detalle {
+    margin-top: 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--linea);
+    border-left: 4px solid var(--accent, var(--c1));
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+  }
+
+  .detalle .kicker {
+    margin: 0 0 6px;
+    color: var(--accent, var(--c1));
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .detalle h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+  }
+
+  .detalle .cuerpo {
+    max-width: 78ch;
+  }
+
+  .detalle .cuerpo p + p { margin-top: 8px; }
+
+  .detalle ul {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .detalle li {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 999px;
+    padding: 5px 10px;
+    color: #d5deec;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 12.5px;
+  }
+
+  .pasos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .pasos div {
+    background: rgba(245, 196, 81, 0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .pasos strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .pasos span {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .pista {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 900px) {
+    .leyenda,
+    .lectura,
+    .pasos { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .pagina { padding: 28px 16px 48px; }
+    header h1 span { display: block; margin-top: 4px; }
+    .leyenda,
+    .lectura,
+    .pasos { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <main class="pagina">
+    <header>
+      <h1>Laboratorio Integrador <span>| Ciencia de Datos</span></h1>
+      <p class="bajada">Loompy · Precio a sugerir al captar · CABA · seis entregas, un mismo proyecto</p>
+    </header>
+
+    <div class="mapa-wrap">
+      <svg class="mapa" id="mapa" viewBox="0 0 1380 490" role="group" aria-label="Flujo del laboratorio, de la pregunta de negocio a la respuesta del agente">
+        <defs>
+          <filter id="brillo" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge>
+              <feMergeNode in="b"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path data-line="e0" d="M 28 286 H 205" fill="none" stroke="#b7c1d1" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e1" d="M 205 286 H 619" fill="none" stroke="#2eb8b0" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e2" d="M 661 268 C 735 248, 770 178, 835 178" fill="none" stroke="#8fce4a" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e3" d="M 835 178 H 990 C 1058 178, 1102 214, 1132 270" fill="none" stroke="#b07cff" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e4sql" d="M 661 286 H 1132" fill="none" stroke="#f0a03a" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e4rag" d="M 661 304 C 770 324, 810 412, 910 412 H 1036 C 1092 412, 1116 364, 1132 314" fill="none" stroke="#f0a03a" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e5" d="M 1248 286 H 1290" fill="none" stroke="#ff5d8f" stroke-width="8" stroke-linecap="round"/>
+        <path data-line="e5" d="M 1190 196 V 254" fill="none" stroke="#ff5d8f" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>
+
+        <g class="nodo" data-id="medallon" data-line="e1" tabindex="0" role="button" aria-label="Arquitectura medallón">
+          <rect x="292" y="236" width="22" height="22" rx="6" fill="#2eb8b0"/>
+          <text x="303" y="252" text-anchor="middle" fill="#062422" font-size="12" font-weight="700">1</text>
+          <text x="322" y="252" fill="#7edfd8" font-size="13">arquitectura medallón</text>
+        </g>
+
+        <g class="nodo" data-id="pregunta" data-line="e0" tabindex="0" role="button" aria-label="Pregunta de negocio">
+          <rect x="61" y="232" width="22" height="22" rx="6" fill="#b7c1d1"/>
+          <text x="72" y="248" text-anchor="middle" fill="#101826" font-size="12" font-weight="700">0</text>
+          <circle class="pto" cx="72" cy="286" r="13" fill="#f7f8fb" stroke="#b7c1d1" stroke-width="5"/>
+          <text x="72" y="328" text-anchor="middle" fill="#e8edf5" font-size="14">Pregunta</text>
+          <text x="72" y="346" text-anchor="middle" fill="#93a0b5" font-size="12">de negocio</text>
+        </g>
+
+        <g class="nodo" data-id="fuentes" data-line="e1" tabindex="0" role="button" aria-label="Fuentes dispersas">
+          <circle class="pto" cx="205" cy="286" r="13" fill="#f7f8fb" stroke="#2eb8b0" stroke-width="5"/>
+          <text x="205" y="328" text-anchor="middle" fill="#e8edf5" font-size="14">Fuentes</text>
+          <text x="205" y="346" text-anchor="middle" fill="#93a0b5" font-size="12">dispersas</text>
+        </g>
+
+        <g class="nodo" data-id="bronce" data-line="e1" tabindex="0" role="button" aria-label="Bronce, crudos">
+          <circle class="pto" cx="350" cy="286" r="13" fill="#f7f8fb" stroke="#2eb8b0" stroke-width="5"/>
+          <text x="350" y="328" text-anchor="middle" fill="#e8edf5" font-size="14">Bronce</text>
+          <text x="350" y="346" text-anchor="middle" fill="#93a0b5" font-size="12">crudos</text>
+        </g>
+
+        <g class="nodo" data-id="silver" data-line="e1" tabindex="0" role="button" aria-label="Silver, limpios">
+          <circle class="pto" cx="495" cy="286" r="13" fill="#f7f8fb" stroke="#2eb8b0" stroke-width="5"/>
+          <text x="495" y="328" text-anchor="middle" fill="#e8edf5" font-size="14">Silver</text>
+          <text x="495" y="346" text-anchor="middle" fill="#93a0b5" font-size="12">limpios</text>
+        </g>
+
+        <g class="nodo" data-id="gold" data-line="e1" tabindex="0" role="button" aria-label="Gold, listos para usar">
+          <circle cx="640" cy="286" r="28" fill="#f5c451" opacity="0.28" filter="url(#brillo)"/>
+          <circle class="pto" cx="640" cy="286" r="18" fill="#f5c451"/>
+          <text x="640" y="336" text-anchor="middle" fill="#f5c451" font-size="14" font-weight="700">Gold</text>
+          <text x="640" y="354" text-anchor="middle" fill="#93a0b5" font-size="12">listos para usar</text>
+        </g>
+
+        <g class="nodo" data-id="features" data-line="e2" tabindex="0" role="button" aria-label="Features y ML">
+          <text x="835" y="104" text-anchor="middle" fill="#e8edf5" font-size="14">Features y ML</text>
+          <text x="835" y="122" text-anchor="middle" fill="#93a0b5" font-size="12">modelo propio</text>
+          <rect x="824" y="136" width="22" height="22" rx="6" fill="#8fce4a"/>
+          <text x="835" y="152" text-anchor="middle" fill="#17240c" font-size="12" font-weight="700">2</text>
+          <circle class="pto" cx="835" cy="178" r="13" fill="#f7f8fb" stroke="#8fce4a" stroke-width="5"/>
+        </g>
+
+        <g class="nodo" data-id="nlp" data-line="e3" tabindex="0" role="button" aria-label="NLP">
+          <text x="990" y="104" text-anchor="middle" fill="#e8edf5" font-size="14">NLP</text>
+          <text x="990" y="122" text-anchor="middle" fill="#93a0b5" font-size="12">suma el texto</text>
+          <rect x="979" y="136" width="22" height="22" rx="6" fill="#b07cff"/>
+          <text x="990" y="152" text-anchor="middle" fill="#1c1030" font-size="12" font-weight="700">3</text>
+          <circle class="pto" cx="990" cy="178" r="13" fill="#f7f8fb" stroke="#b07cff" stroke-width="5"/>
+        </g>
+
+        <g class="nodo" data-id="t2sql" data-line="e4sql" tabindex="0" role="button" aria-label="Text-to-SQL">
+          <rect x="846" y="210" width="22" height="22" rx="6" fill="#f0a03a"/>
+          <text x="857" y="226" text-anchor="middle" fill="#2a1a04" font-size="12" font-weight="700">4</text>
+          <text x="876" y="226" fill="#e8edf5" font-size="14">Text-to-SQL</text>
+          <text x="876" y="246" fill="#93a0b5" font-size="12">consulta la Gold</text>
+        </g>
+
+        <g class="nodo" data-id="rag" data-line="e4rag" tabindex="0" role="button" aria-label="RAG">
+          <text x="970" y="444" text-anchor="middle" fill="#e8edf5" font-size="14">RAG</text>
+          <text x="970" y="462" text-anchor="middle" fill="#93a0b5" font-size="12">busca en documentos</text>
+        </g>
+
+        <g class="nodo" data-id="evento" data-line="e5" tabindex="0" role="button" aria-label="Pregunta o evento">
+          <text x="1190" y="178" text-anchor="middle" fill="#ffb3c9" font-size="13">Pregunta o evento</text>
+        </g>
+
+        <g class="nodo" data-id="agente" data-line="e5" tabindex="0" role="button" aria-label="Agente">
+          <rect x="1132" y="254" width="116" height="64" rx="32" fill="#ff5d8f" filter="url(#brillo)"/>
+          <text x="1190" y="286" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="30" font-weight="700">5</text>
+          <text x="1190" y="348" text-anchor="middle" fill="#e8edf5" font-size="14">Agente</text>
+          <text x="1190" y="366" text-anchor="middle" fill="#93a0b5" font-size="12">decide y actúa</text>
+        </g>
+
+        <g class="nodo" data-id="respuesta" data-line="e5" tabindex="0" role="button" aria-label="Respuesta o acción">
+          <circle class="pto" cx="1304" cy="286" r="13" fill="#f7f8fb" stroke="#ff5d8f" stroke-width="5"/>
+          <text x="1304" y="328" text-anchor="middle" fill="#e8edf5" font-size="14">Respuesta</text>
+          <text x="1304" y="346" text-anchor="middle" fill="#93a0b5" font-size="12">o acción</text>
+        </g>
+      </svg>
+    </div>
+
+    <ul class="leyenda">
+      <li><button type="button" data-id="e0"><span class="num e0">0</span><span><strong>Pre-entrega</strong><small>19/10 – 27/10</small></span></button></li>
+      <li><button type="button" data-id="e1"><span class="num e1">1</span><span><strong>Ingeniería de datos</strong><small>27/10 – 3/11</small></span></button></li>
+      <li><button type="button" data-id="e2"><span class="num e2">2</span><span><strong>Features y ML</strong><small>3/11 – 10/11</small></span></button></li>
+      <li><button type="button" data-id="e3"><span class="num e3">3</span><span><strong>NLP</strong><small>10/11 – 22/11</small></span></button></li>
+      <li><button type="button" data-id="e4"><span class="num e4">4</span><span><strong>Text-to-SQL y RAG</strong><small>10/11 – 29/11</small></span></button></li>
+      <li><button type="button" data-id="e5"><span class="num e5">5</span><span><strong>Agentes</strong><small>24/11</small></span></button></li>
+    </ul>
+
+    <section class="lectura" aria-label="Cómo se lee el mapa">
+      <article>
+        <span class="paso">1</span>
+        <h2>Hasta Gold, un solo caño</h2>
+        <p>La pregunta de negocio entra por fuentes dispersas. Bronce las guarda como llegan, Silver las unifica y Gold publica solo lo que pasó las dos auditorías.</p>
+      </article>
+      <article>
+        <span class="paso">2</span>
+        <h2>En Gold se abre en tres</h2>
+        <p>Arriba, el modelo: primero las features, después el texto. Abajo, en paralelo, Text-to-SQL consulta las tablas y el RAG busca en el manual. Esas dos ramas se encuentran recién en el agente.</p>
+      </article>
+      <article>
+        <span class="paso">3</span>
+        <h2>El agente elige</h2>
+        <p>Ante una captación nueva o una pregunta de la gerencia decide qué herramienta usar y devuelve un precio, una respuesta o una alerta para que la apruebe una persona.</p>
+      </article>
+    </section>
+
+    <section class="detalle" id="detalle" aria-live="polite"></section>
+    <p class="pista">Elegí una estación del mapa o una entrega de la leyenda. Las fechas de NLP y Text-to-SQL son las de control del repositorio; el cierre del lab es el 1/12.</p>
+  </main>
+
+  <script>
+    const HIGHLIGHT = {
+      e0: ["e0"],
+      e1: ["e0", "e1"],
+      e2: ["e2"],
+      e3: ["e2", "e3"],
+      e4: ["e4sql", "e4rag"],
+      e5: ["e2", "e3", "e4sql", "e4rag", "e5"],
+      pregunta: ["e0"],
+      medallon: ["e1"],
+      fuentes: ["e0", "e1"],
+      bronce: ["e1"],
+      silver: ["e1"],
+      gold: ["e1", "e2", "e3", "e4sql", "e4rag", "e5"],
+      features: ["e1", "e2"],
+      nlp: ["e1", "e2", "e3"],
+      t2sql: ["e1", "e4sql"],
+      rag: ["e1", "e4rag"],
+      evento: ["e5"],
+      agente: ["e1", "e2", "e3", "e4sql", "e4rag", "e5"],
+      respuesta: ["e5"]
+    };
+
+    const INFO = {
+      resumen: {
+        entrega: "",
+        color: "#8ea0bb",
+        kicker: "Cómo está hecho",
+        titulo: "Del dato a un precio para publicar",
+        parrafos: [
+          "Loompy sugiere el precio de publicación cuando una inmobiliaria captura un inmueble en CABA. El mapa es el del laboratorio: seis entregas, y cada una deja un archivo que la siguiente lee. Nadie se pasa un DataFrame en memoria.",
+          "El Gold publicado es el único dataset que leen el modelo, el SQL y la app. Staging y cuarentena quedan del otro lado de la compuerta."
+        ],
+        chips: ["ficha.md", "src/pipeline.py", "data/3-gold/publicado/"]
+      },
+      e0: {
+        entrega: "e0",
+        color: "#b7c1d1",
+        kicker: "Entrega 0 · Pre-entrega",
+        titulo: "La pregunta, antes de los datos",
+        parrafos: [
+          "La decisión es el precio de publicación en el momento de la captación. Hoy la toma el asesor con el pedido del dueño y comparables de memoria. Si el precio sale alto, el aviso no convierte. Si sale bajo, el dueño deja plata sobre la mesa.",
+          "La ficha fija la entidad (una captación), la etiqueta (USD por m² de la tasación de la inmobiliaria) y el momento: antes de publicar. El precio de cierre y las visitas de ese aviso quedan para evaluar, porque todavía no ocurrieron."
+        ],
+        chips: ["ficha.md", "docs/diagrama_flujo.md"]
+      },
+      pregunta: null,
+      e1: {
+        entrega: "e1",
+        color: "#2eb8b0",
+        kicker: "Entrega 1 · Ingeniería de datos",
+        titulo: "Medallón con compuerta",
+        parrafos: [
+          "Un comando, python -m src.pipeline, lleva las fuentes hasta el Gold. DuckDB lee el CSV grande, el SQLite del CRM y los parquet. El patrón es Audit-Write-Audit-Publish: se audita cada captación, se escribe en un staging que nadie lee, se audita el conjunto y recién ahí se publica.",
+          "Si esa segunda auditoría falla, sigue vigente el Gold anterior. La app, el modelo y el SQL nunca ven una corrida a medias."
+        ],
+        chips: ["src/pipeline.py", "docs/memoria_tecnica.md", "docs/contrato_gold.md"],
+        pasos: [
+          ["Auditar filas", "Fecha, superficie, barrio, moneda y USD/m²"],
+          ["Escribir staging", "Comparables, subte, verde y delito"],
+          ["Auditar el conjunto", "Duplicados, alcance, nulos, mínimo de filas"],
+          ["Publicar", "O dejar el publicado anterior"]
+        ]
+      },
+      medallon: null,
+      fuentes: {
+        entrega: "e1",
+        color: "#2eb8b0",
+        kicker: "Fuentes dispersas",
+        titulo: "Lo que entra al caño",
+        parrafos: [
+          "Del paquete entran el catálogo, el feed de inmobiliarias, la red NEA, el historial de publicación y, del CRM, captaciones, inmobiliarias, reservas y operaciones. El manual de tasación entra con la entrega 4, por el mismo medallón.",
+          "Afuera del paquete se suman subte, espacios verdes, delitos y tipo de cambio. Campañas, navegación, reclamos y el plan de obras del NEA quedan afuera: no cambian el precio de una captación en CABA en el momento de captar."
+        ],
+        chips: ["data/0-raw/"]
+      },
+      bronce: {
+        entrega: "e1",
+        color: "#2eb8b0",
+        kicker: "Bronce",
+        titulo: "Crudos, ya en parquet",
+        parrafos: [
+          "Cada fuente se guarda como llega. Acá no se unifica el esquema ni se recorta CABA: el bronce existe para no volver a parsear el CSV de unos 900 MB en cada corrida."
+        ],
+        chips: ["data/1-bronze/"]
+      },
+      silver: {
+        entrega: "e1",
+        color: "#2eb8b0",
+        kicker: "Silver",
+        titulo: "Un esquema, tres orígenes de avisos",
+        parrafos: [
+          "Catálogo, feed y red NEA quedan en una sola tabla de avisos, con precios pasados a USD cuando se puede. La red NEA entra para ese esquema común; el Gold la deja afuera por geografía.",
+          "La auditoría de filas separa las captaciones de CABA que no se pueden usar. Van a cuarentena con el motivo: superficie, tasación, barrio, moneda o USD/m² fuera del percentil 1–99."
+        ],
+        chips: ["data/2-silver/avisos.parquet", "data/2-silver/cuarentena/"]
+      },
+      gold: {
+        entrega: "e1",
+        color: "#f5c451",
+        kicker: "Gold · el empalme",
+        titulo: "Lo único que se puede leer",
+        parrafos: [
+          "Una fila por captación en CABA, venta, Departamento, PH o Casa, con la etiqueta usd_m2_tasacion. Al lado viajan el desenlace (reserva y cierre, para evaluar), el mercado por barrio y por mes, los ajustes de precio y los fragmentos del manual.",
+          "De esta estación salen las tres ramas. El modelo, el SQL y el RAG leen el publicado. Staging queda oculto hasta que la auditoría del dataset pasa."
+        ],
+        chips: [
+          "gold_captaciones",
+          "gold_desenlace",
+          "gold_mercado_barrio",
+          "gold_mercado_mes",
+          "gold_ajustes",
+          "gold_fragmentos"
+        ],
+        pasos: [
+          ["Auditar filas", "Lo que falla va a cuarentena"],
+          ["Escribir staging", "data/3-gold/_staging/"],
+          ["Auditar el conjunto", "CABA, tipos, nulos, duplicados"],
+          ["Publicar", "data/3-gold/publicado/"]
+        ]
+      },
+      e2: {
+        entrega: "e2",
+        color: "#8fce4a",
+        kicker: "Entrega 2 · Features y ML",
+        titulo: "El modelo sale de Gold y sigue hacia el texto",
+        parrafos: [
+          "Sobre gold_captaciones se arman variables del inmueble, comparables del mismo barrio y tipología en los seis meses anteriores, distancia a subte y a verde, y el contexto de la inmobiliaria. Hay una línea base y dos familias: Ridge e HistGradientBoosting.",
+          "La etiqueta es la tasación de la inmobiliaria en USD/m². El precio publicado es parte del sesgo que se quiere corregir, así que no entrena."
+        ],
+        chips: ["src/features.py", "src/train.py", "artifacts/modelo_tabular/"]
+      },
+      features: null,
+      e3: {
+        entrega: "e3",
+        color: "#b07cff",
+        kicker: "Entrega 3 · NLP",
+        titulo: "El texto se suma al modelo, no abre otra rama",
+        parrafos: [
+          "Título y descripción se limpian y entran al modelo de la entrega 2. La medida es cuánto baja el error frente a ese mismo modelo sin texto. En el mapa, la línea violeta continúa la verde: NLP no nace en Gold, llega desde Features."
+        ],
+        chips: ["src/nlp.py", "artifacts/modelo_texto/"]
+      },
+      nlp: null,
+      e4: {
+        entrega: "e4",
+        color: "#f0a03a",
+        kicker: "Entrega 4 · Text-to-SQL y RAG",
+        titulo: "Dos lecturas del Gold, en paralelo",
+        parrafos: [
+          "Text-to-SQL responde preguntas de la gerencia sobre las tablas: medianas por barrio, desvío del pedido del dueño, cierres. Traduce la pregunta a un SELECT y lo corre en DuckDB.",
+          "El RAG responde sobre el manual de tasación y cita el fragmento. El manual baja por el medallón: texto en Silver, fragmentos en gold_fragmentos, embeddings en el índice. Las dos herramientas se evalúan por separado y se encuentran en el agente."
+        ],
+        chips: ["src/text2sql.py", "src/rag.py", "docs/interno/manual_tasacion.md"]
+      },
+      t2sql: {
+        entrega: "e4",
+        color: "#f0a03a",
+        kicker: "Text-to-SQL",
+        titulo: "Castellano sobre las tablas",
+        parrafos: [
+          "La línea del medio sale de Gold y llega derecha al agente. Sirve cuando la pregunta es agregada: un barrio, una tipología, un conteo, un cierre. Solo corre SELECT. Los fragmentos del manual los lee el RAG."
+        ],
+        chips: ["src/text2sql.py", "gold_captaciones", "gold_desenlace", "gold_mercado_barrio"]
+      },
+      rag: {
+        entrega: "e4",
+        color: "#f0a03a",
+        kicker: "RAG",
+        titulo: "El manual, citado",
+        parrafos: [
+          "La línea de abajo es la misma entrega, sobre otra fuente. El manual de tasación se parte en fragmentos, se embebe y se busca por similitud. La respuesta vuelve con el pasaje que la sostiene: qué datos están prohibidos, cómo se lee el rango, cuándo corresponde una alerta."
+        ],
+        chips: ["src/rag.py", "gold_fragmentos", "artifacts/rag/"]
+      },
+      e5: {
+        entrega: "e5",
+        color: "#ff5d8f",
+        kicker: "Entrega 5 · Agentes",
+        titulo: "Una pregunta, una herramienta, una salida",
+        parrafos: [
+          "El agente recibe una pregunta de la gerencia o una captación nueva. Elige entre sugerir el precio con el modelo, consultar el Gold, consultar el manual o proponer una alerta.",
+          "Si el pedido del dueño supera en más de un 15% el techo del rango, la alerta queda escrita y una persona tiene que aprobarla. La acción no se ejecuta sola."
+        ],
+        chips: ["src/agent.py", "src/predict.py", "artifacts/acciones/acciones.csv"]
+      },
+      evento: {
+        entrega: "e5",
+        color: "#ff5d8f",
+        kicker: "Pregunta o evento",
+        titulo: "El disparador, en línea punteada",
+        parrafos: [
+          "Llega por arriba, aparte de los datos de entrenamiento. Puede ser una captación que todavía no está publicada (barrio, tipología, metros, precio del dueño) o una de las preguntas de la ficha. El agente decide con eso qué rama usar."
+        ],
+        chips: ["app/pages/1_Tasador.py", "app/pages/4_Chat.py"]
+      },
+      agente: null,
+      respuesta: {
+        entrega: "e5",
+        color: "#ff5d8f",
+        kicker: "Respuesta o acción",
+        titulo: "Lo que vuelve al asesor",
+        parrafos: [
+          "Un precio sugerido con rango, una respuesta sobre el mercado o el manual, o una alerta propuesta. Tasador, Mercado y Chat muestran esa salida. La bitácora guarda con qué experimento se llegó al modelo que puso el número."
+        ],
+        chips: ["app/pages/1_Tasador.py", "app/pages/2_Mercado.py", "app/pages/4_Chat.py"]
+      }
+    };
+
+    INFO.pregunta = INFO.e0;
+    INFO.medallon = INFO.e1;
+    INFO.features = INFO.e2;
+    INFO.nlp = INFO.e3;
+    INFO.agente = INFO.e5;
+
+    const mapa = document.getElementById("mapa");
+    const detalle = document.getElementById("detalle");
+    let activo = null;
+
+    function pintar(id) {
+      const info = INFO[id] || INFO.resumen;
+      detalle.style.setProperty("--accent", info.color);
+      const pasos = info.pasos
+        ? `<div class="pasos">${info.pasos.map(([t, s]) => `<div><strong>${t}</strong><span>${s}</span></div>`).join("")}</div>`
+        : "";
+      detalle.innerHTML = `
+        <p class="kicker">${info.kicker}</p>
+        <h2>${info.titulo}</h2>
+        <div class="cuerpo">${info.parrafos.map((p) => `<p>${p}</p>`).join("")}</div>
+        ${pasos}
+        <ul>${info.chips.map((c) => `<li>${c}</li>`).join("")}</ul>
+      `;
+    }
+
+    function aplicar(id) {
+      activo = id;
+      const lineas = id ? HIGHLIGHT[id] : null;
+      mapa.classList.toggle("activo", Boolean(lineas));
+      mapa.querySelectorAll("[data-line]").forEach((el) => {
+        el.classList.toggle("on", Boolean(lineas && lineas.includes(el.dataset.line)));
+      });
+      document.querySelectorAll(".leyenda button").forEach((boton) => {
+        const entrega = id && INFO[id] ? INFO[id].entrega : "";
+        boton.classList.toggle("activo", boton.dataset.id === id || boton.dataset.id === entrega);
+      });
+      pintar(id || "resumen");
+    }
+
+    function seleccionar(id) {
+      aplicar(activo === id ? null : id);
+    }
+
+    document.addEventListener("click", (evento) => {
+      const nodo = evento.target.closest("[data-id]");
+      if (!nodo || !INFO[nodo.dataset.id]) return;
+      seleccionar(nodo.dataset.id);
+    });
+
+    mapa.addEventListener("keydown", (evento) => {
+      if (evento.key !== "Enter" && evento.key !== " ") return;
+      const nodo = evento.target.closest("[data-id]");
+      if (!nodo) return;
+      evento.preventDefault();
+      seleccionar(nodo.dataset.id);
+    });
+
+    const inicial = location.hash.replace("#", "");
+    aplicar(inicial && INFO[inicial] && HIGHLIGHT[inicial] ? inicial : null);
+  </script>
+</body>
+</html>
