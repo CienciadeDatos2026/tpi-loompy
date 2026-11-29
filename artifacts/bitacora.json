@@ -3,7 +3,7 @@
   "n_train": 59779,
   "n_test": 15025,
   "objetivo": "USD por m² de la tasación de la inmobiliaria",
-  "modelo_elegido": "ridge_tabular",
+  "modelo_elegido": "hgb_tabular",
   "experimentos": [
     {
       "id": "baseline_mediana_barrio",
@@ -16,28 +16,38 @@
     },
     {
       "id": "ridge_tabular",
-      "hipotesis": "Una recta regularizada con superficie, barrio, comparables y entorno mejora a la mediana.",
-      "decision": "elegido",
-      "mae": 179.0783687126187,
-      "mape": 0.07207100272439367,
-      "mediana_error_pct": 0.052015776161396715,
+      "hipotesis": "Una recta regularizada con features curadas (escalando solo continuas) y target relativo log(y/comparable) mejora a la mediana.",
+      "decision": "candidata",
+      "mae": 170.20846630329842,
+      "mape": 0.06552566159549567,
+      "mediana_error_pct": 0.049613174355485734,
       "n": 15025
     },
     {
       "id": "hgb_tabular",
-      "hipotesis": "Un árbol de gradiente captura relaciones no lineales (barrio, metros, subte) que la recta no ve.",
-      "decision": "candidata",
-      "mae": 257.018100644522,
-      "mape": 0.09470117527519513,
-      "mediana_error_pct": 0.05456182771899069,
+      "hipotesis": "Un árbol de gradiente con features de dominio y target relativo log(y/comparable) captura no linealidades sin sufrir drift temporal.",
+      "decision": "elegido",
+      "mae": 146.50503248964026,
+      "mape": 0.05781986678221868,
+      "mediana_error_pct": 0.04619901230783377,
       "n": 15025
+    },
+    {
+      "id": "hgb_tabular_sin_relativizar",
+      "hipotesis": "Predecir USD/m² directo con HGB alcanza sin relativizar al comparable del barrio.",
+      "mae": 188.7031424078319,
+      "mape": 0.07357138416673255,
+      "mediana_error_pct": 0.051792863942649855,
+      "n": 15025,
+      "decision": "descartado",
+      "comentario": "Los árboles no extrapolan ante drift temporal de precios en USD (en Jun-Jul 2026 confunden barrios que suben con hojas de barrios más caros). Relativizar al comparable resuelve el problema."
     },
     {
       "id": "negativo_precio_dueno",
       "hipotesis": "Si el modelo ve el USD/m² que pide el dueño, el error contra la tasación baja.",
-      "mae": 173.4463713216571,
-      "mape": 0.06879310928787886,
-      "mediana_error_pct": 0.050751053979249845,
+      "mae": 128.10441279544406,
+      "mape": 0.049955346106449076,
+      "mediana_error_pct": 0.040546355384341475,
       "n": 15025,
       "decision": "descartado",
       "comentario": "El error baja porque el modelo persigue el precio que pide el dueño. Deja de ser un ancla independiente y se descarta, aunque el número sea mejor."
@@ -46,188 +56,203 @@
       "id": "comparacion_lab1_superficie",
       "hipotesis": "La recta del lab 1 (precio total ~ superficie), pasada a USD/m², alcanza para tasar.",
       "mae": 548.3434455189583,
-      "mape": 0.23351535732358905,
+      "mape": 0.23351535732358902,
       "mediana_error_pct": 0.18395684059636805,
       "n": 15025,
       "decision": "comparacion",
       "comentario": "En el lab 1 la superficie explicaba el precio total. Acá el objetivo ya está en USD/m², así que la recta queda como comparación y no como línea base."
     }
   ],
+  "importancia_features": [
+    {
+      "feature": "ratio_cubierta",
+      "importancia": 0.079179
+    },
+    {
+      "feature": "comparable_usd_m2",
+      "importancia": 0.032931
+    },
+    {
+      "feature": "m2_descubiertos",
+      "importancia": 0.01469
+    },
+    {
+      "feature": "lat",
+      "importancia": 0.005007
+    },
+    {
+      "feature": "lon",
+      "importancia": 0.003274
+    },
+    {
+      "feature": "barrio_Balvanera",
+      "importancia": 0.003188
+    },
+    {
+      "feature": "indice_delito",
+      "importancia": 0.003028
+    },
+    {
+      "feature": "barrio_Palermo",
+      "importancia": 0.002734
+    },
+    {
+      "feature": "superficie_usable",
+      "importancia": 0.002186
+    },
+    {
+      "feature": "tipologia_Departamento",
+      "importancia": 0.001805
+    },
+    {
+      "feature": "barrio_Otros",
+      "importancia": 0.001465
+    },
+    {
+      "feature": "barrio_Belgrano",
+      "importancia": 0.001318
+    },
+    {
+      "feature": "m2_por_ambiente",
+      "importancia": 0.001313
+    },
+    {
+      "feature": "dist_subte_m",
+      "importancia": 0.001212
+    },
+    {
+      "feature": "tipologia_Casa",
+      "importancia": 0.000869
+    }
+  ],
   "error_por_barrio": [
     {
       "barrio": "Palermo",
-      "mae": 189.73467615441476,
-      "mape": 0.06670278159674438,
-      "mediana_error_pct": 0.04951573578648143,
+      "mae": 167.0635423151888,
+      "mape": 0.05378205576375844,
+      "mediana_error_pct": 0.0435316688477356,
       "n": 2871
     },
     {
       "barrio": "Villa Crespo",
-      "mae": 122.04300983406172,
-      "mape": 0.05527909523794054,
-      "mediana_error_pct": 0.04335866739737571,
+      "mae": 113.47014781144597,
+      "mape": 0.049467260166662426,
+      "mediana_error_pct": 0.039894321851217746,
       "n": 1665
     },
     {
       "barrio": "Almagro",
-      "mae": 136.74543308574474,
-      "mape": 0.05602188141463248,
-      "mediana_error_pct": 0.04859361976210525,
+      "mae": 122.55751764854585,
+      "mape": 0.0511483812564663,
+      "mediana_error_pct": 0.04431503646119124,
       "n": 1544
     },
     {
       "barrio": "Belgrano",
-      "mae": 179.79981936151265,
-      "mape": 0.05808995048061568,
-      "mediana_error_pct": 0.04754958968419635,
+      "mae": 155.66861554240418,
+      "mape": 0.04938536811894981,
+      "mediana_error_pct": 0.04096924874357857,
       "n": 1225
     },
     {
       "barrio": "Caballito",
-      "mae": 149.65013263004204,
-      "mape": 0.06329040035374005,
-      "mediana_error_pct": 0.04951533341347285,
+      "mae": 134.25751118773024,
+      "mape": 0.05397774489849913,
+      "mediana_error_pct": 0.04742958328417898,
       "n": 946
     },
     {
       "barrio": "Recoleta",
-      "mae": 173.66034012899647,
-      "mape": 0.05957505200189919,
-      "mediana_error_pct": 0.04847849479479785,
+      "mae": 179.2496110544912,
+      "mape": 0.0592979972064249,
+      "mediana_error_pct": 0.04769227623605273,
       "n": 791
     },
     {
       "barrio": "Villa Urquiza",
-      "mae": 147.9205516928056,
-      "mape": 0.05550229882504498,
-      "mediana_error_pct": 0.045663692490428724,
+      "mae": 145.69649289226683,
+      "mape": 0.05326805194389184,
+      "mediana_error_pct": 0.04549430121577457,
       "n": 559
     },
     {
       "barrio": "Colegiales",
-      "mae": 143.01379646348857,
-      "mape": 0.060162310646206765,
-      "mediana_error_pct": 0.04504465451503384,
+      "mae": 125.43371989921202,
+      "mape": 0.051214172024789076,
+      "mediana_error_pct": 0.04132650689790897,
       "n": 396
     },
     {
       "barrio": "Nuñez",
-      "mae": 189.45634454934867,
-      "mape": 0.06701635231739865,
-      "mediana_error_pct": 0.05253206986159502,
+      "mae": 157.5967626604906,
+      "mape": 0.05232417620634762,
+      "mediana_error_pct": 0.045158964647910235,
       "n": 396
     },
     {
       "barrio": "Balvanera",
-      "mae": 117.38647950952496,
-      "mape": 0.0628342889806003,
-      "mediana_error_pct": 0.05092598665304547,
+      "mae": 103.7405613216805,
+      "mape": 0.05310470414497203,
+      "mediana_error_pct": 0.043777367263095016,
       "n": 394
     },
     {
       "barrio": "Barrio Norte",
-      "mae": 164.073629635517,
-      "mape": 0.06190165775378863,
-      "mediana_error_pct": 0.047857111136803056,
+      "mae": 143.92493637655429,
+      "mape": 0.05127194781949189,
+      "mediana_error_pct": 0.043724575329106924,
       "n": 377
     },
     {
       "barrio": "Flores",
-      "mae": 121.20074035549644,
-      "mape": 0.06298398777560503,
-      "mediana_error_pct": 0.05000472696865736,
+      "mae": 115.92356976231453,
+      "mape": 0.05582927460905815,
+      "mediana_error_pct": 0.05161352138672146,
       "n": 250
     },
     {
       "barrio": "Villa del Parque",
-      "mae": 148.41173636302304,
-      "mape": 0.07241382551143849,
-      "mediana_error_pct": 0.05267211144070354,
+      "mae": 123.02652411991993,
+      "mape": 0.05440678976722265,
+      "mediana_error_pct": 0.04519698789502147,
       "n": 206
     },
     {
       "barrio": "Parque Centenario",
-      "mae": 131.32147229525123,
-      "mape": 0.06539071225484505,
-      "mediana_error_pct": 0.045243585963698506,
+      "mae": 111.63988331081127,
+      "mape": 0.049984364963601396,
+      "mediana_error_pct": 0.042037227595816046,
       "n": 202
     },
     {
       "barrio": "Saavedra",
-      "mae": 143.86378545698153,
-      "mape": 0.06588337557994528,
-      "mediana_error_pct": 0.05692777432704636,
+      "mae": 119.23707726409279,
+      "mape": 0.051589690909133984,
+      "mediana_error_pct": 0.042642785155313084,
       "n": 200
     }
   ],
   "error_por_tipologia": [
     {
       "tipologia": "Departamento",
-      "mae": 176.30814001830262,
-      "mape": 0.06641991362973111,
-      "mediana_error_pct": 0.049211733736674354,
+      "mae": 145.78475412419877,
+      "mape": 0.05442058415972832,
+      "mediana_error_pct": 0.04471724351429464,
       "n": 13179
     },
     {
       "tipologia": "PH",
-      "mae": 185.1495635205812,
-      "mape": 0.09706808921543553,
-      "mediana_error_pct": 0.0751865856985861,
+      "mae": 143.0183108494696,
+      "mape": 0.07323684931295767,
+      "mediana_error_pct": 0.05475165029132942,
       "n": 1185
     },
     {
       "tipologia": "Casa",
-      "mae": 223.4270496732186,
-      "mape": 0.13992902948184188,
-      "mediana_error_pct": 0.10805643345110728,
+      "mae": 167.11670226536657,
+      "mape": 0.09795605646886753,
+      "mediana_error_pct": 0.07267491854466748,
       "n": 661
     }
-  ],
-  "nlp": {
-    "corte_temporal": "2026-04-25",
-    "modelo_servido": "hgb_embeddings",
-    "embeddings": true,
-    "experimentos": [
-      {
-        "id": "tabular_sin_texto",
-        "hipotesis": "El modelo elegido en la entrega 2, sin leer título ni descripción.",
-        "decision": "referencia",
-        "mae": 179.0783687126187,
-        "mape": 0.07207100272439367,
-        "mediana_error_pct": 0.052015776161396715,
-        "n": 15025
-      },
-      {
-        "id": "tfidf_sin_limpiar_html",
-        "hipotesis": "El TF-IDF sobre el HTML crudo aporta aunque no se limpien las etiquetas.",
-        "decision": "descartado",
-        "comentario": "No mejora al modelo tabular: las etiquetas HTML son ruido. Queda como resultado negativo.",
-        "mae": 289.20041351572127,
-        "mape": 0.10432354611217835,
-        "mediana_error_pct": 0.05452681257968778,
-        "n": 15025
-      },
-      {
-        "id": "tfidf_limpio_e_indicadores",
-        "hipotesis": "Limpiar el HTML, marcar amenities y sumar TF-IDF reducido mejora la tasación.",
-        "decision": "medido",
-        "mae": 302.7157716880243,
-        "mape": 0.108572458743877,
-        "mediana_error_pct": 0.05541173994445926,
-        "n": 15025
-      },
-      {
-        "id": "embeddings_minilm",
-        "hipotesis": "Los embeddings multilingües capturan estado y amenities que el TF-IDF no ordena.",
-        "decision": "elegido",
-        "comentario": "Medido en las últimas 5000 captaciones de train y 1500 de test. En esa muestra el tabular da MAE 179.4 y el TF-IDF 595.6. Se sirve este ajuste, entrenado en la muestra reciente.",
-        "muestra_train": 5000,
-        "muestra_test": 1500,
-        "mae": 154.19213853832096,
-        "mape": 0.06274834415130434,
-        "mediana_error_pct": 0.05082663991842769,
-        "n": 1500
-      }
-    ]
-  }
+  ]
 }
