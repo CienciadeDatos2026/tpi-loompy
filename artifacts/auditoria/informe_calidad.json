@@ -1,0 +1,124 @@
+{
+  "generado_en": "2026-11-29T20:43:03.269648+00:00",
+  "publicado": true,
+  "motivo_no_publica": null,
+  "embudo": {
+    "captaciones": 476175,
+    "fuera_de_alcance": 372121,
+    "en_alcance": 104054,
+    "pasan_gold": 74804,
+    "cuarentena": 29250,
+    "tasa_cuarentena_pct": 28.1,
+    "mercado_dedup": 95761
+  },
+  "cuarentena_por_motivo": {
+    "sin_superficie_usable": 21662,
+    "tasacion_invalida": 6248,
+    "barrio_vacio": 6214,
+    "usd_m2_fuera_de_rango": 1528,
+    "cubierta_mayor_que_total": 465
+  },
+  "auditoria_dataset": [
+    {
+      "control": "sin_id_captacion_duplicado",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "sin_filas_fuera_de_caba",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "tipologia_en_alcance",
+      "valor": 0,
+      "umbral": 0,
+      "pasa": true
+    },
+    {
+      "control": "tasa_nulos_etiqueta",
+      "valor": 0.0,
+      "umbral": 0.02,
+      "pasa": true
+    },
+    {
+      "control": "tasa_duplicados_avisos",
+      "valor": 0.126045,
+      "umbral": 0.45,
+      "pasa": true
+    },
+    {
+      "control": "minimo_de_filas",
+      "valor": 74804,
+      "umbral": 1000,
+      "pasa": true
+    }
+  ],
+  "umbrales_tasacion_usd_m2": {
+    "p01": 949.6238473616474,
+    "p99": 5731.325903467224
+  },
+  "tasa_duplicados_avisos": 0.1260449749936115,
+  "cobertura_comparables": {
+    "filas": 74804,
+    "sin_comparable": 6702,
+    "pct_sin_comparable": 8.96,
+    "mediana_comparable_n": 879.0,
+    "top_sin_comparable": [
+      {
+        "barrio": "Palermo",
+        "tipologia": "Departamento",
+        "sin_comparable": 1245
+      },
+      {
+        "barrio": "Villa Crespo",
+        "tipologia": "Departamento",
+        "sin_comparable": 626
+      },
+      {
+        "barrio": "Barrio Norte",
+        "tipologia": "Departamento",
+        "sin_comparable": 335
+      },
+      {
+        "barrio": "Nuñez",
+        "tipologia": "Departamento",
+        "sin_comparable": 218
+      },
+      {
+        "barrio": "Balvanera",
+        "tipologia": "Departamento",
+        "sin_comparable": 209
+      },
+      {
+        "barrio": "Flores",
+        "tipologia": "Departamento",
+        "sin_comparable": 196
+      },
+      {
+        "barrio": "Almagro",
+        "tipologia": "Departamento",
+        "sin_comparable": 156
+      },
+      {
+        "barrio": "Belgrano",
+        "tipologia": "Departamento",
+        "sin_comparable": 133
+      }
+    ]
+  },
+  "barrios_sin_delito": [
+    "Abasto",
+    "Barrio Norte",
+    "Catalinas",
+    "Centro / Microcentro",
+    "Congreso",
+    "Distrito Audiovisual",
+    "Once",
+    "Parque Centenario",
+    "Pompeya",
+    "Tribunales"
+  ]
+}

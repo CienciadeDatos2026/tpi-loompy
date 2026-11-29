@@ -1,16 +1,16 @@
 # Uso de IA en el proyecto
 
-El equipo usó un asistente de código en Cursor para armar el repositorio a partir de la ficha, el paquete de fuentes y los labs 1 y 2.
+El equipo usó un asistente de código en Cursor para armar el repositorio a partir de la ficha, el paquete de fuentes y los labs 1 y 2. Para la Entrega 1 también usó Perplexity para esbozar objetivos y subobjetivos de la arquitectura Medallion; Cursor contrastó esa propuesta contra el repo ya implementado y se descartó lo que pedía rehacer el medallón (carpetas nuevas, dbt/YAML, SHA de ingesta, campos en inglés).
 
 ## Qué hizo el asistente
 
 - Escribió el pipeline Bronze, Silver y Gold, la auditoría Audit-Write-Audit-Publish, el entrenamiento, el NLP, el Text-to-SQL, el RAG, el agente y la app Streamlit.
-- Eligió DuckDB en vez de dbt y lo dejó justificado en la memoria técnica.
 - Redactó el manual de `docs/interno/` porque el paquete no trae el manual de la cátedra. Está marcado como material del equipo.
+- Con Perplexity: definimos objetivos Medallion genéricos. Con Cursor realizamos un checklist rúbrica → artefacto en la memoria técnica.
 
 ## Qué ya quedó corrido
 
-El 10/11/2026 el pipeline publicó 74.804 captaciones y la bitácora quedó escrita. Las cinco pantallas se abrieron en el navegador: el tasador devolvió un precio, el mercado mostró las barras desde cero, el pipeline listó la auditoría en verde, el chat citó `sugerir_precio` y la bitácora mostró el experimento descartado.
+El 29/11/2026 (y antes el 10/11) el pipeline publicó 74.804 captaciones y la bitácora quedó escrita. Las cinco pantallas se abrieron en el navegador: el tasador devolvió un precio, el mercado mostró las barras desde cero, el pipeline listó la auditoría en verde, el chat citó `sugerir_precio` y la bitácora mostró el experimento descartado.
 
 ## Qué hay que verificar a mano
 

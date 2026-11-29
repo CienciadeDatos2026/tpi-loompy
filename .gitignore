@@ -6,3 +6,5 @@
 .DS_Store
 __pycache__/
 *.py[cod]
+data/3-gold/_staging/gold.duckdb
+data/3-gold/publicado/gold.duckdb

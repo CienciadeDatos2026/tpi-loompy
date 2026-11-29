@@ -1,7 +1,7 @@
 {
   "patron": "Audit-Write-Audit-Publish",
   "referencia": "Konieczny, Data Engineering Design Patterns, capítulo 9",
-  "generado_en": "2026-11-10T20:02:52.417897+00:00",
+  "generado_en": "2026-11-29T20:43:03.269648+00:00",
   "externos": {
     "cotizacion": "cache",
     "subte": "cache",
@@ -10,11 +10,11 @@
   },
   "umbrales_tasacion_usd_m2": {
     "p01": 949.6238473616474,
-    "p99": 5731.325903467223
+    "p99": 5731.325903467224
   },
   "umbrales_mercado_usd_m2": {
     "p01": 584.489575844716,
-    "p99": 6792.770115915053
+    "p99": 6792.770115915052
   },
   "tasa_duplicados_avisos": 0.1260449749936115,
   "auditoria_filas": {
@@ -91,5 +91,53 @@
     "fragmentos": 11
   },
   "publicado": true,
-  "motivo_no_publica": null
+  "motivo_no_publica": null,
+  "cobertura_comparables": {
+    "filas": 74804,
+    "sin_comparable": 6702,
+    "pct_sin_comparable": 8.96,
+    "mediana_comparable_n": 879.0,
+    "top_sin_comparable": [
+      {
+        "barrio": "Palermo",
+        "tipologia": "Departamento",
+        "sin_comparable": 1245
+      },
+      {
+        "barrio": "Villa Crespo",
+        "tipologia": "Departamento",
+        "sin_comparable": 626
+      },
+      {
+        "barrio": "Barrio Norte",
+        "tipologia": "Departamento",
+        "sin_comparable": 335
+      },
+      {
+        "barrio": "Nuñez",
+        "tipologia": "Departamento",
+        "sin_comparable": 218
+      },
+      {
+        "barrio": "Balvanera",
+        "tipologia": "Departamento",
+        "sin_comparable": 209
+      },
+      {
+        "barrio": "Flores",
+        "tipologia": "Departamento",
+        "sin_comparable": 196
+      },
+      {
+        "barrio": "Almagro",
+        "tipologia": "Departamento",
+        "sin_comparable": 156
+      },
+      {
+        "barrio": "Belgrano",
+        "tipologia": "Departamento",
+        "sin_comparable": 133
+      }
+    ]
+  }
 }

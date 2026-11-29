@@ -4,7 +4,7 @@
 **Tabla física:** `gold_captaciones` en `data/3-gold/publicado/gold.duckdb`  
 **Grano:** una fila por captación  
 **Alcance:** Capital Federal, operación venta, tipologías Departamento, PH y Casa  
-**Patrón:** Audit-Write-Audit-Publish (Konieczny, cap. 9). Esta tabla solo existe en `publicado` si la auditoría del dataset pasó.
+**Patrón:** Audit-Write-Audit-Publish. Esta tabla solo existe en `publicado` si la auditoría del dataset pasó.
 
 ## Qué garantiza
 
@@ -17,6 +17,7 @@
 - `usd_m2_tasacion` cae entre el percentil 1 y el percentil 99 del recorte de esa corrida. Los umbrales quedan en `auditoria.json`.
 - Los comparables (`comparable_usd_m2`) son la mediana de avisos del mismo barrio y tipología publicados en los seis meses anteriores al mes de la captación. Se calculan una vez por barrio, tipología y mes: un aviso propio no mueve esa mediana.
 - Quien entrena o muestra un precio lee esta tabla, no el staging ni la cuarentena.
+- Los identificadores no son intercambiables entre sistemas: `id_captacion` es del CRM; `id_aviso` une con el catálogo; el historial de publicación (`gold_ajustes`) usa ids del feed (`FD-…`) y **no** se joinea como si fueran ids de catálogo.
 
 ## Campos
 
@@ -56,7 +57,7 @@
 
 - `gold_desenlace`: reserva, cierre y días. Son el resultado, no el input.
 - `gold_mercado_barrio` y `gold_mercado_mes`: precios publicados para gráficos y Text-to-SQL.
-- `gold_ajustes`: historial de cambios de precio. El historial usa ids del feed (`FD-…`), no del catálogo.
+- `gold_ajustes`: historial de cambios de precio por id de feed (`FD-…`). No confundir con `id_aviso` del catálogo: un join directo feed↔catálogo por ese string es incorrecto.
 - `gold_fragmentos`: pedazos del manual para el RAG.
 
 El precio de cierre, las consultas y los días en cartel no están en `gold_captaciones`.

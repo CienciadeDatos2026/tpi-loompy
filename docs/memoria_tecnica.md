@@ -59,3 +59,56 @@ El patrón no cambia: nadie lee un Gold que no pasó la segunda auditoría. Camb
 - Las distancias a subte y parques salen de un índice espacial, no de un BallTree en el proceso.
 - El entrenamiento y la app dejan de vivir en el mismo comando: la app lee el modelo ya ajustado.
 - El tipo de cambio y los delitos se ingieren incrementalmente. Hoy el BCRA se baja por mes y se cachea porque el volumen entra en una corrida.
+
+## Documentos relacionados
+
+- Informe de corrida (embudo, cuarentena, gates): [`informe_calidad_ultima_corrida.md`](informe_calidad_ultima_corrida.md)
+- Lineage fuente→capa: [`diagrama_flujo.md`](diagrama_flujo.md)
+- Material para el oral (FAQ + 9 preguntas): [`justificacion_ing_datos.md`](justificacion_ing_datos.md)
+
+## Checklist Entrega 1 · rúbrica → artefacto
+
+Mapa de la consigna de ingeniería de datos contra lo que ya corre en el repo. Solo Entrega 1.
+
+| Requisito | Dónde vive | Cómo se demuestra | Estado |
+| --- | --- | --- | --- |
+| Bronze: fuentes tal como llegan | `src/medallion/bronze.py`; salida en `data/1-bronze/*.parquet`; origen en `data/0-raw/` | `python -m src.pipeline` escribe/reusa parquet de catálogo, feed, NEA, CRM e historial sin recortar CABA | Hecho (parquet local; regenerable si está `0-raw`) |
+| Silver: limpio, tipado, esquema común de avisos | `src/medallion/silver.py` → `data/2-silver/avisos.parquet` | Tres fuentes (catálogo, feed, NEA) en un esquema; precios a USD cuando hay FX; lat/lon corregidos | Hecho |
+| Gold: tablas de la situación con recorte | `src/medallion/gold.py` → `data/3-gold/publicado/`; contrato en `docs/contrato_gold.md` | CABA · Venta · Departamento/PH/Casa; grano 1 fila por captación | Hecho |
+| ≥ 3 controles de calidad automáticos | `src/medallion/awap.py` + `quality.py` (filas → cuarentena; dataset → publish) | Reporte en `data/3-gold/publicado/auditoria.json` y `artifacts/auditoria/latest.json` | Hecho (6 controles de dataset + motivos por fila) |
+| Contrato de datos Gold | `docs/contrato_gold.md` | Esquema, significado, garantías; solo se publica si la auditoría pasa | Hecho |
+| Pipeline con un solo comando | `python -m src.pipeline` (también `RUN_PIPELINE=1 docker compose up --build`) | Una corrida reconstruye Bronze→Silver→Gold y aplica AWAP | Hecho |
+| Justificación de arquitectura + 100× | Secciones anteriores de esta memoria | Dónde vive cada capa; qué cambia con 100× (particiones, manifest, índice espacial) | Hecho |
+| Patrón AWAP | `src/medallion/awap.py`; staging `data/3-gold/_staging/`; publicado `…/publicado/`; cuarentena `data/2-silver/cuarentena/` | Si falla la 2.ª auditoría, no se reemplaza el publicado | Hecho |
+
+### Controles automáticos (evidencia de la corrida de referencia)
+
+Corrida de referencia **2026-11-29** (`generado_en` en `data/3-gold/publicado/auditoria.json` y copia en `artifacts/auditoria/latest.json`; mismos conteos que la publicación del 10/11):
+
+| Control | Valor | Umbral | ¿Pasa? |
+| --- | --- | --- | --- |
+| `sin_id_captacion_duplicado` | 0 | 0 | sí |
+| `sin_filas_fuera_de_caba` | 0 | 0 | sí |
+| `tipologia_en_alcance` | 0 | 0 | sí |
+| `tasa_nulos_etiqueta` | 0,0 | ≤ 0,02 | sí |
+| `tasa_duplicados_avisos` | 0,126 | ≤ 0,45 | sí |
+| `minimo_de_filas` | 74.804 | ≥ 1.000 | sí |
+
+Auditoría de filas (CABA en alcance): **104.054** candidatas → **74.804** publicadas · **29.250** a cuarentena (motivos principales: sin superficie usable, tasación inválida, barrio vacío). Umbrales de etiqueta calibrados en esa corrida: **≈ 950–5.731 USD/m²** (p01–p99). `"publicado": true`.
+
+### Qué no hace falta rehacer para esta entrega
+
+El medallón actual ya cubre la rúbrica con DuckDB + AWAP y el contrato en Markdown. Frente a un diseño “ideal” más pesado, estas opciones se descartaron a propósito:
+
+| Idea | Por qué no | Qué usamos |
+| --- | --- | --- |
+| Carpetas `ingest/` / `unified/` / `published/` | Duplicaría la estructura ya establecida | `data/0-raw` → `1-bronze` → `2-silver` → `3-gold` |
+| SHA-256 y manifiesto por lote de ingesta | La consigna no lo exige; el costo supera el valor en este volumen | Misma corrida reproducible + `auditoria.json` |
+| dbt y contrato YAML | La compuerta AWAP es orquestación; dbt materializa y habría que envolverlo igual | Contrato en `docs/contrato_gold.md` + gate en el pipeline |
+| Renombrar campos al inglés | El código, el contrato y la app ya hablan el mismo vocabulario | `id_captacion`, `usd_m2_tasacion`, etc. |
+| Subcomandos `ingest` / `unify` / `enrich` | La entrega pide un solo comando | `python -m src.pipeline` |
+
+**Diferidos conscientes** (no bloquean Entrega 1; se retoman si hace falta en entregas posteriores o con más volumen):
+
+- Derivar barrio desde geometría/polígonos cuando `l3` venga vacío: hoy se normaliza el texto del aviso y aliases; las captaciones sin barrio van a cuarentena.
+- Flag `insufficient_comps` cuando un barrio/tipología no tenga suficientes avisos para la mediana: hoy el comparable puede quedar vacío y el conteo `comparable_n` queda expuesto; no se inventa una mediana.
