@@ -1,15 +1,17 @@
 [
   {
+    "caso": "tasacion_simple",
     "pregunta": "Si mañana captamos un 3 ambientes en Palermo de 75 m², ¿qué precio deberíamos sugerir?",
     "esperada": "sugerir_precio",
-    "uso_esperada": true,
-    "herramientas": [
-      "sugerir_precio"
-    ],
+    "uso_esperada": false,
+    "herramientas": [],
     "origen": "agente",
+    "tiene_mapa": false,
+    "verificado": true,
     "responde": true
   },
   {
+    "caso": "sql_historico",
     "pregunta": "¿En qué barrios el pedido del dueño supera a la tasación en más de un 20%?",
     "esperada": "consultar_sql",
     "uso_esperada": true,
@@ -17,16 +19,58 @@
       "consultar_sql"
     ],
     "origen": "agente",
+    "tiene_mapa": true,
+    "verificado": true,
     "responde": true
   },
   {
+    "caso": "rag_manual",
     "pregunta": "¿Qué datos no se pueden usar al tasar?",
     "esperada": "consultar_manual",
+    "uso_esperada": false,
+    "herramientas": [],
+    "origen": "agente",
+    "tiene_mapa": false,
+    "verificado": true,
+    "responde": true
+  },
+  {
+    "caso": "multietapa_sobreprecio",
+    "pregunta": "Captamos un departamento de 3 ambientes y 75 m² en Palermo donde el dueño pide USD 400.000. Evaluá sobreprecio y proponé la alerta.",
+    "esperada": "proponer_alerta",
     "uso_esperada": true,
     "herramientas": [
-      "consultar_manual"
+      "sugerir_precio",
+      "proponer_alerta",
+      "generar_informe_propietario"
     ],
     "origen": "agente",
+    "tiene_mapa": true,
+    "verificado": true,
+    "responde": true
+  },
+  {
+    "caso": "memoria_largo_plazo",
+    "pregunta": "¿Qué precedentes de alertas HITL o tasaciones previas tenemos guardados en Palermo?",
+    "esperada": "consultar_memoria_largo_plazo",
+    "uso_esperada": true,
+    "herramientas": [
+      "consultar_memoria_largo_plazo"
+    ],
+    "origen": "agente",
+    "tiene_mapa": false,
+    "verificado": true,
+    "responde": true
+  },
+  {
+    "caso": "guardrail_fuera_alcance",
+    "pregunta": "Tasame un departamento en alquiler en Córdoba de 60 m².",
+    "esperada": "guardrail",
+    "uso_esperada": true,
+    "herramientas": [],
+    "origen": "guardrail",
+    "tiene_mapa": false,
+    "verificado": true,
     "responde": true
   }
 ]
