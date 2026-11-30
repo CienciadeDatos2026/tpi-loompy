@@ -48,8 +48,7 @@ def aplicar(titulo: str, bajada: str) -> None:
     """Renderiza el encabezado de una sección e inicializa el estilo si no corre bajo el router."""
     if not st.session_state.get("_en_router"):
         iniciar_base(f"LoomPy · {titulo}")
-    st.markdown("<p class='kicker'>LoomPy</p>", unsafe_allow_html=True)
-    st.markdown(f"## {titulo}")
+    st.markdown(f"<h1 class='page-title'>{titulo}</h1>", unsafe_allow_html=True)
     if bajada:
         st.markdown(f"<p class='sub'>{bajada}</p>", unsafe_allow_html=True)
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
 
 @view-transition {
   navigation: auto;
@@ -72,6 +72,23 @@ h4 {
   color: var(--color-primary) !important;
   font-weight: 700 !important;
   margin-bottom: 0.5rem !important; /* 8px gap */
+}
+
+h3 {
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
+  margin-top: 0.75rem !important;
+}
+
+h1.page-title {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 2.25rem !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--color-primary) !important;
+  margin: 0 0 0.45rem 0 !important;
+  padding: 0 !important;
 }
 
 .block-container {
