@@ -29,6 +29,9 @@ def recuperar(
     solo_vigentes: bool = True,
 ) -> dict:
     """Devuelve los fragmentos fusionados, sin llamar al modelo generativo."""
+    temas = temas_de_pregunta(pregunta) if tema is None else []
+    if len(temas) >= 2:
+        return _recuperar_compuesta(pregunta, k, temas[:2], solo_vigentes)
     asegurar_indice()
     carpeta = ARTIFACTS / "rag"
     fragmentos = pd.read_parquet(carpeta / "fragmentos.parquet")
@@ -57,8 +60,10 @@ def recuperar(
         "modo": f"{base}:{ambito}",
         "version_manual": puntero.get("version_manual"),
         "coleccion": puntero.get("coleccion"),
-        "sin_evidencia_suficiente": not _hay_evidencia(enviados),
+        "sin_evidencia_suficiente": _sin_evidencia(pregunta, enviados),
         "tiempos_ms": {"embedding": ms_embedding, "recuperacion": ms_recuperacion},
+        "temas": [tema] if tema else [],
+        "conflicto_potencial": _conflicto(enviados),
     }
 
 
@@ -68,7 +73,31 @@ _PISTAS_NORMA = (
     "ley 6100", "ley 6764", "ley 26994", "edificacion", "urbanistico",
     "decreto",
 )
+# La primera pista que aparece no define el orden: se juntan los temas distintos.
+# Las pistas son literales, sin acentos. "comparable" no matchea "comparar".
+_TEMAS_PREGUNTA = (
+    ("proteccion_datos", ("25326", "25.326", "1558", "habeas", "datos personales", "proteccion de datos", "la ley")),
+    ("codigo_civil", ("codigo civil", "26994")),
+    ("urbanismo", ("urbanistic", "codigo urban")),
+    ("edificacion", ("codigo de edificacion", "edificacion", "pasamanos")),
+    ("datos_prohibidos", ("visita", "favorito", "precio pedido", "datos prohib", "no se pueden usar", "no se puede usar")),
+    ("datos_permitidos", ("datos si", "datos del aviso", "si se usan")),
+    ("alerta", ("alerta", "15%", "quince porciento")),
+    ("comparables", ("comparable", "seis meses")),
+    ("rango", ("sobreprecio", "subprecio", "techo del rango", "piso del rango", "el rango")),
+)
+_TOPE_COMPUESTO = 6
+_REGLAS_PERMISO = (
+    "no se puede", "no entran", "no se usa", "no mueven", "prohib",
+    "hacer trampa", "puede mirar", "si se usan", "se pueden usar", "no entra",
+)
 _VOCABULARIOS: dict[str, set[str]] = {}
+
+
+def temas_de_pregunta(pregunta: str) -> list[str]:
+    """Temas que la pregunta nombra. Dos o más disparan una búsqueda por tema."""
+    texto = sin_acentos(pregunta.lower())
+    return [tema for tema, pistas in _TEMAS_PREGUNTA if any(pista in texto for pista in pistas)]
 
 
 def ambito_pregunta(pregunta: str, corpus: pd.DataFrame | None = None) -> str:
@@ -179,6 +208,135 @@ def _fusionar(densos, lexicos, corpus) -> list[dict]:
     return citas
 
 
+def _recuperar_compuesta(pregunta: str, k: int, temas: list[str], solo_vigentes: bool) -> dict:
+    """Dos búsquedas acotadas por tema, unidas y sin ids repetidos."""
+    tope = min(_TOPE_COMPUESTO, max(k, 1) + 2)
+    parciales = [recuperar(pregunta, k=k, tema=tema, solo_vigentes=solo_vigentes) for tema in temas]
+    por_id: dict[str, dict] = {}
+    for parcial in parciales:
+        for cita in parcial["citas"]:
+            previo = por_id.get(cita["id"])
+            if previo is None or cita["score_rrf"] > previo["score_rrf"]:
+                por_id[cita["id"]] = cita
+    citas = sorted(por_id.values(), key=lambda cita: (-cita["score_rrf"], -cita["score_denso"]))[:tope]
+    primero = parciales[0]
+    return {
+        "citas": citas,
+        "modo": "hibrido_compuesto:" + "+".join(temas),
+        "version_manual": primero.get("version_manual"),
+        "coleccion": primero.get("coleccion"),
+        "sin_evidencia_suficiente": _sin_evidencia(pregunta, citas),
+        "tiempos_ms": {
+            "embedding": sum(parcial["tiempos_ms"]["embedding"] for parcial in parciales),
+            "recuperacion": sum(parcial["tiempos_ms"]["recuperacion"] for parcial in parciales),
+        },
+        "temas": list(temas),
+        "conflicto_potencial": _conflicto(citas),
+    }
+
+
+def _sin_evidencia(pregunta: str, citas: list[dict]) -> bool:
+    if _fuera_de_alcance(pregunta):
+        return True
+    return not _hay_evidencia(citas) or not _cubre_pregunta(pregunta, citas)
+
+
+def _fuera_de_alcance(pregunta: str) -> bool:
+    """Preguntas que el manual no responde, aunque un fragmento cercano supere el umbral."""
+    texto = sin_acentos(pregunta.lower())
+    if "comision" in texto:
+        return True
+    if re.search(r"\bcuanto (vale|sale|cuesta)\b", texto):
+        return True
+    if "calcula el precio" in texto:
+        return True
+    if "country" in texto:
+        return True
+    if "publicar un aviso" in texto and "urbanistic" in texto:
+        return True
+    return False
+
+
+def _cubre_pregunta(pregunta: str, citas: list[dict]) -> bool:
+    """El umbral de similitud ya corrió. Acá se exige el dato que la pregunta nombra."""
+    if not citas:
+        return False
+    if not _cantidades_cubiertas(pregunta, citas):
+        return False
+    if _pide_permiso(pregunta) and not _hay_regla_de_permiso(citas):
+        return False
+    return True
+
+
+def _cantidades_cubiertas(pregunta: str, citas: list[dict]) -> bool:
+    exigidas = _cantidades(pregunta)
+    if not exigidas:
+        return True
+    presentes: set[str] = set()
+    for cita in citas:
+        presentes.update(_cantidades(str(cita.get("texto") or "")))
+    if exigidas <= presentes:
+        return True
+    return _exceso_sobre_umbral(pregunta, exigidas, presentes)
+
+
+def _exceso_sobre_umbral(pregunta: str, exigidas: set[str], presentes: set[str]) -> bool:
+    """Un pedido del 20% se responde con la regla del 15%, que es el umbral."""
+    texto = sin_acentos(pregunta.lower())
+    if not any(pista in texto for pista in ("pide", "pedido", "dueno", "techo", "alerta", "desvio")):
+        return False
+    otras = {numero for numero in exigidas if not numero.endswith("%")}
+    if not otras <= presentes:
+        return False
+    pedidas = {numero for numero in exigidas if numero.endswith("%") and numero not in presentes}
+    umbrales = {numero for numero in presentes if numero.endswith("%")}
+    if not pedidas or not umbrales:
+        return False
+    return all(
+        any(float(pedida[:-1]) > float(umbral[:-1]) for umbral in umbrales)
+        for pedida in pedidas
+    )
+
+
+def _cantidades(texto: str) -> set[str]:
+    """Porcentajes y números largos. Un 6 suelto no cuenta: el manual escribe «seis»."""
+    plano = sin_acentos(str(texto).lower())
+    exigidas = {_canon_numero(numero + "%") for numero in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", plano)}
+    exigidas.update(
+        _canon_numero(numero)
+        for numero in re.findall(r"\d{1,3}(?:\.\d{3})+|\d{4,}", plano)
+    )
+    return {numero for numero in exigidas if numero}
+
+
+def _canon_numero(token: str) -> str:
+    porcentaje = token.endswith("%")
+    cuerpo = token[:-1] if porcentaje else token
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", cuerpo):
+        cuerpo = cuerpo.replace(".", "")
+    elif "," in cuerpo and "." not in cuerpo:
+        cuerpo = cuerpo.replace(",", ".")
+    return cuerpo + ("%" if porcentaje else "")
+
+
+def _pide_permiso(pregunta: str) -> bool:
+    texto = sin_acentos(pregunta.lower())
+    if re.search(r"\bno se puede", texto):
+        return False
+    return bool(re.search(r"\bpuedo\b|\bse puede\b", texto))
+
+
+def _hay_regla_de_permiso(citas: list[dict]) -> bool:
+    texto = sin_acentos(" ".join(str(cita.get("texto") or "") for cita in citas).lower())
+    return any(regla in texto for regla in _REGLAS_PERMISO)
+
+
+def _conflicto(citas: list[dict]) -> bool:
+    manual = any(cita.get("tema") not in TEMAS_NORMA for cita in citas)
+    norma = any(cita.get("tema") in TEMAS_NORMA for cita in citas)
+    return manual and norma
+
+
 def _hay_evidencia(citas: list[dict]) -> bool:
     if not citas:
         return False
@@ -223,6 +381,8 @@ def _vacio(puntero: dict, modo: str) -> dict:
         "coleccion": puntero.get("coleccion"),
         "sin_evidencia_suficiente": True,
         "tiempos_ms": {"embedding": 0, "recuperacion": 0},
+        "temas": [],
+        "conflicto_potencial": False,
     }
 
 

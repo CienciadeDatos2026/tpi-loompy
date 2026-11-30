@@ -8,19 +8,23 @@ import time
 from datetime import datetime, timezone
 
 from src.config import ARTIFACTS
-from src.rag.buscar import recuperar
-from src.rag.constantes import TOP_CONTEXTO
+from src.rag.buscar import recuperar, tokenizar
+from src.rag.constantes import TEMAS_NORMA, TOP_CONTEXTO
 
 _SISTEMA = """Respondé en español, breve, solo con los fragmentos que te paso.
 Esos fragmentos salen del manual de tasación o de la normativa de referencia: Ley 25.326, decreto 1558/2001, Código Civil y Comercial, Código Urbanístico y Código de Edificación.
 No calcules precios, no completes datos que esos textos no dicen y no cites un id que no esté en los fragmentos.
-Usá exactamente este formato:
+No uses una norma para justificar una regla interna de Loompy, ni el manual para afirmar lo que dice una ley.
+Usá exactamente este formato y omití la sección que no tenga fragmentos:
 
 Respuesta:
 - ...
 
-Fundamento:
-- [id_fragmento] frase apoyada en ese fragmento
+Regla interna:
+- [id_fragmento] frase apoyada en ese fragmento del manual
+
+Normativa:
+- [id_fragmento] frase apoyada en ese fragmento de la normativa
 
 Si ninguno alcanza para la pregunta, la Respuesta tiene que ser:
 - No se encuentra una regla explícita en el manual ni en la normativa de referencia para esta consulta.
@@ -42,14 +46,23 @@ def consultar(
         ms_gen = 0
     else:
         t_gen = time.perf_counter()
-        respuesta, sintesis = _responder(pregunta, citas)
+        respuesta, sintesis = _responder(pregunta, citas, bool(recuperado.get("conflicto_potencial")))
         ms_gen = int((time.perf_counter() - t_gen) * 1000)
     ids_enviados = [cita["id"] for cita in citas]
     validas, invalidas = _clasificar_citas(respuesta, set(ids_enviados))
+    afirmaciones = _afirmaciones(respuesta, citas) if sintesis else []
+    sin_respaldo = [fila["texto"] for fila in afirmaciones if not fila["respaldo"]]
     if invalidas:
         respuesta += (
             "\n\n[auditoría] Estas citas no estaban entre los fragmentos enviados: "
             + ", ".join(invalidas)
+        )
+    elif sintesis and not validas and not _pide_abstencion(respuesta):
+        respuesta += "\n\n[auditoría] La respuesta no citó ningún fragmento enviado."
+    if sin_respaldo:
+        respuesta += (
+            "\n\n[auditoría] Afirmaciones cuyo fragmento citado no las respalda: "
+            + " | ".join(sin_respaldo)
         )
     resultado = {
         "pregunta": pregunta,
@@ -63,6 +76,10 @@ def consultar(
         "sintesis": sintesis,
         "citas_validas": validas,
         "citas_invalidas": invalidas,
+        "afirmaciones": afirmaciones,
+        "afirmaciones_sin_respaldo": sin_respaldo,
+        "temas": recuperado.get("temas") or [],
+        "conflicto_potencial": bool(recuperado.get("conflicto_potencial")),
         "fragmentos_enviados": ids_enviados,
         "tiempos_ms": {
             "embedding": recuperado["tiempos_ms"]["embedding"],
@@ -75,17 +92,67 @@ def consultar(
     return resultado
 
 
-def _responder(pregunta: str, citas: list[dict]) -> tuple[str, bool]:
-    contexto = "\n\n".join(f"[{cita['id']}] {cita['texto']}" for cita in citas)
+def _responder(pregunta: str, citas: list[dict], conflicto: bool = False) -> tuple[str, bool]:
+    contexto = _contexto(citas)
+    aviso = ""
+    if conflicto:
+        aviso = (
+            "\n\nHay fragmentos de regla interna y de normativa. "
+            "Citalos en secciones distintas. Si parecen contradecirse, decilo y no elijas uno."
+        )
     try:
         from src.llm import completar
-        return completar(_SISTEMA, f"Pregunta: {pregunta}\n\nFragmentos:\n{contexto}"), True
+        return completar(_SISTEMA, f"Pregunta: {pregunta}\n\nFragmentos:\n{contexto}{aviso}"), True
     except Exception:
         primero = citas[0]
         return (
             "No hubo síntesis del modelo. El fragmento más cercano del corpus vigente es:\n\n"
             f"[{primero['id']}] {primero['texto']}"
         ), False
+
+
+def _contexto(citas: list[dict]) -> str:
+    manual = [cita for cita in citas if cita.get("tema") not in TEMAS_NORMA]
+    norma = [cita for cita in citas if cita.get("tema") in TEMAS_NORMA]
+    partes = []
+    if manual:
+        partes.append("Regla interna Loompy:\n" + _bloque(manual))
+    if norma:
+        partes.append("Normativa de referencia:\n" + _bloque(norma))
+    if not partes:
+        return _bloque(citas)
+    return "\n\n".join(partes)
+
+
+def _bloque(citas: list[dict]) -> str:
+    return "\n\n".join(f"[{cita['id']}] {cita['texto']}" for cita in citas)
+
+
+def _afirmaciones(respuesta: str, citas: list[dict]) -> list[dict]:
+    por_id = {cita["id"]: str(cita.get("texto") or "") for cita in citas}
+    salida = []
+    for identificador, texto in re.findall(r"(?m)^[-*]\s*\[([A-Za-z0-9_\-]+)\]\s*(.+)$", respuesta):
+        fragmento = por_id.get(identificador)
+        salida.append({
+            "texto": texto.strip(),
+            "citas": [identificador],
+            "respaldo": fragmento is not None and _solapa(texto, fragmento),
+        })
+    return salida
+
+
+def _solapa(afirmacion: str, fragmento: str) -> bool:
+    tokens = [token for token in tokenizar(afirmacion) if len(token) > 3]
+    if len(tokens) < 2:
+        return True
+    base = set(tokenizar(fragmento))
+    presentes = sum(1 for token in tokens if token in base)
+    return presentes >= 2
+
+
+def _pide_abstencion(respuesta: str) -> bool:
+    normal = respuesta.lower()
+    return "no se encuentra" in normal or "no encontr" in normal
 
 
 def _sin_evidencia(citas: list[dict]) -> str:
@@ -139,6 +206,9 @@ def _trazar(resultado: dict) -> None:
         "respuesta": resultado["respuesta"],
         "citas_validas": resultado["citas_validas"],
         "citas_invalidas": resultado["citas_invalidas"],
+        "afirmaciones_sin_respaldo": resultado["afirmaciones_sin_respaldo"],
+        "temas": resultado["temas"],
+        "conflicto_potencial": resultado["conflicto_potencial"],
         "sin_evidencia_suficiente": resultado["sin_evidencia_suficiente"],
         "sintesis": resultado["sintesis"],
         "tiempos_ms": resultado["tiempos_ms"],

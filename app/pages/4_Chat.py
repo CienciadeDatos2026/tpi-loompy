@@ -42,6 +42,14 @@ SEMILLAS = [
         "¿Qué datos no se pueden usar al sugerir el precio de una captación?",
     ),
     (
+        "Precio del dueño y ley 25.326",
+        "¿Puedo usar el precio pedido por el dueño para tasar y qué dice la ley 25326 sobre sus datos personales?",
+    ),
+    (
+        "Pasamanos y datos del aviso",
+        "¿Qué exige el código de edificación sobre un pasamanos en una escalera y qué datos del aviso sí puedo usar para tasar?",
+    ),
+    (
         "¿Cómo funciona la alerta del 15%?",
         "Si el pedido del dueño se va muy arriba del rango, ¿qué hay que hacer y quién lo aprueba?",
     ),

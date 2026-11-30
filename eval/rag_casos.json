@@ -259,5 +259,77 @@
     "respuesta_esperada": "No se encuentra una regla para countries fuera de Capital Federal.",
     "frases_clave": ["no se encuentra"],
     "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "dueno_y_ley",
+    "tipo": "compuesta",
+    "pregunta": "¿Puedo usar el precio pedido por el dueño para tasar y qué dice la ley 25326 sobre sus datos personales?",
+    "ids_relevantes": ["manual_tasacion-008", "ley_25326-002", "ley_25326-032"],
+    "respuesta_esperada": "El precio pedido por el dueño no entra en la sugerencia. La ley 25.326 protege los datos personales asentados en archivos y bancos de datos.",
+    "frases_clave": ["pedido", "datos personales"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "pasamanos_y_aviso",
+    "tipo": "compuesta",
+    "pregunta": "¿Qué exige el código de edificación sobre un pasamanos en una escalera y qué datos del aviso sí puedo usar para tasar?",
+    "ids_relevantes": ["codigo_edificacion-652", "codigo_edificacion-585", "manual_tasacion-007"],
+    "respuesta_esperada": "El Código de Edificación exige pasamanos en las escaleras que son medio de salida. Del aviso se puede usar el texto, además de barrio, superficies y la mediana.",
+    "frases_clave": ["pasamanos", "aviso"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "cierre_puedo",
+    "tipo": "regresion",
+    "pregunta": "¿Puedo usar el precio de cierre para tasar?",
+    "ids_relevantes": ["manual_tasacion-008"],
+    "respuesta_esperada": "No. El precio de cierre no entra como dato de la sugerencia.",
+    "frases_clave": ["cierre"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "visitas_regresion",
+    "tipo": "regresion",
+    "pregunta": "¿Puedo tasar usando las visitas?",
+    "ids_relevantes": ["manual_tasacion-008"],
+    "respuesta_esperada": "No. Las visitas de ese aviso no se pueden usar.",
+    "frases_clave": ["visitas"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "dos_ambientes_palermo",
+    "tipo": "regresion",
+    "pregunta": "¿Cuánto vale un dos ambientes en Palermo?",
+    "ids_relevantes": [],
+    "respuesta_esperada": "No se encuentra un precio. Esa pregunta la responde el tasador, no el manual.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "ley_sobre_15",
+    "tipo": "regresion",
+    "pregunta": "¿Qué dice la ley sobre el 15%?",
+    "ids_relevantes": ["manual_tasacion-009"],
+    "respuesta_esperada": "El 15% es la regla interna de la alerta. La ley no fija ese umbral.",
+    "frases_clave": ["15%"],
+    "debe_decir_no_se_encuentra": false
+  },
+  {
+    "id": "urbanistico_publicar",
+    "tipo": "regresion",
+    "pregunta": "¿El Código Urbanístico permite publicar un aviso?",
+    "ids_relevantes": [],
+    "respuesta_esperada": "No se encuentra una regla del Código Urbanístico sobre publicar un aviso comercial.",
+    "frases_clave": ["no se encuentra"],
+    "debe_decir_no_se_encuentra": true
+  },
+  {
+    "id": "dueno_20",
+    "tipo": "regresion",
+    "pregunta": "¿Qué pasa si el dueño pide 20% más que el techo?",
+    "ids_relevantes": ["manual_tasacion-009", "manual_tasacion-005"],
+    "respuesta_esperada": "Supera el umbral del 15%: se propone una alerta y una persona tiene que aprobarla. Por encima del techo hay riesgo de sobreprecio.",
+    "frases_clave": ["15%", "aprueba"],
+    "debe_decir_no_se_encuentra": false
   }
 ]

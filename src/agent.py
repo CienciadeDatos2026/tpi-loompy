@@ -78,7 +78,7 @@ def responder(pregunta: str, on_step: Callable[[dict], None] | None = None) -> d
 
         @tool
         def consultar_manual(pregunta_manual: str) -> str:
-            """Busca en el manual de tasación y en la normativa de referencia, y cita el fragmento."""
+            """Busca en el manual y en la normativa. Si la pregunta cruza los dos, recupera cada tema y cita el fragmento."""
             from src.rag import consultar
             return json.dumps(consultar(pregunta_manual), ensure_ascii=False, default=str)
 
@@ -385,6 +385,9 @@ def _resumir_salida_herramienta(nombre: str, salida: str, error: str | None) -> 
             resumen = f"Se recuperaron {len(citas)} fragmento(s) ({modo}): {', '.join(ids)}."
         else:
             resumen = "No se encontraron fragmentos relevantes."
+        temas = carga.get("temas") or []
+        if temas:
+            resumen += " Temas: " + " + ".join(temas) + "."
         return resumen, {
             "citas": [
                 {"id": c.get("id"), "titulo": c.get("titulo"), "texto": (c.get("texto") or "")[:220]}

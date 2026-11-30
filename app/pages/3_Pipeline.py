@@ -79,3 +79,70 @@ if umbrales:
         f"En esta corrida se aceptó una tasación de {miles(umbrales.get('p01', 0))} a {miles(umbrales.get('p99', 0))} USD/m². "
         f"Los avisos repetidos eran el {reporte.get('tasa_duplicados_avisos', 0):.0%}."
     )
+
+
+def _panel_rag() -> None:
+    """Estado del índice y de la última evaluación. Lee artefactos, no reindexa."""
+    carpeta = ARTIFACTS / "rag"
+    puntero_path = carpeta / "coleccion_activa.json"
+    if not puntero_path.exists():
+        return
+    puntero = json.loads(puntero_path.read_text(encoding="utf-8"))
+    st.subheader("Manual RAG")
+    if puntero.get("version_rechazada"):
+        st.markdown(
+            f"<div class='alerta'>La versión {puntero['version_rechazada']} no se activó. Sigue la anterior.</div>",
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f"<div class='ok'>Índice {puntero.get('version_manual', '')} en uso.</div>",
+            unsafe_allow_html=True,
+        )
+    columnas = st.columns(3)
+    columnas[0].metric("Fragmentos", miles(puntero.get("fragmentos", 0)))
+    columnas[1].metric("Motor", puntero.get("motor") or "—")
+    columnas[2].metric("Versión", str(puntero.get("version_manual") or "—")[:12])
+
+    eval_path = carpeta / "evaluacion_ultima.json"
+    if eval_path.exists():
+        resumen = json.loads(eval_path.read_text(encoding="utf-8"))
+        st.caption(
+            f"Última evaluación: hit {resumen.get('hit_at_k')} · recall {resumen.get('recall_at_k')} · "
+            f"cobertura {resumen.get('cobertura_frases')} · abstenciones incorrectas {resumen.get('abstenciones_incorrectas', '—')}."
+        )
+    gate_path = carpeta / "gate_ultima.json"
+    if gate_path.exists():
+        gate = json.loads(gate_path.read_text(encoding="utf-8"))
+        if gate.get("motivos"):
+            st.caption("Gate: " + "; ".join(gate["motivos"]))
+
+    trazas = carpeta / "trazas.jsonl"
+    if not trazas.exists():
+        return
+    conteo = {"total": 0, "sin_evidencia": 0, "invalidas": 0, "sin_respaldo": 0}
+    tiempos = []
+    for linea in trazas.read_text(encoding="utf-8").splitlines()[-400:]:
+        if not linea.strip():
+            continue
+        try:
+            evento = json.loads(linea)
+        except json.JSONDecodeError:
+            continue
+        conteo["total"] += 1
+        conteo["sin_evidencia"] += int(bool(evento.get("sin_evidencia_suficiente")))
+        conteo["invalidas"] += int(bool(evento.get("citas_invalidas")))
+        conteo["sin_respaldo"] += int(bool(evento.get("afirmaciones_sin_respaldo")))
+        total_ms = (evento.get("tiempos_ms") or {}).get("total")
+        if isinstance(total_ms, (int, float)):
+            tiempos.append(total_ms)
+    if conteo["total"]:
+        media = round(sum(tiempos) / len(tiempos)) if tiempos else 0
+        st.caption(
+            f"Últimas {conteo['total']} consultas: {conteo['sin_evidencia']} sin evidencia, "
+            f"{conteo['invalidas']} con citas inválidas, {conteo['sin_respaldo']} con afirmaciones sin respaldo. "
+            f"Tiempo medio {media} ms."
+        )
+
+
+_panel_rag()
