@@ -156,6 +156,12 @@ def responder(
                     inf_prev = estado_corrida["informe"]
                     mensajes.append(ToolMessage(content=json.dumps({"id": inf_prev["id"], "listo_para_descarga": True}, ensure_ascii=False), tool_call_id=llamada["id"]))
                     continue
+                if nombre_tool == "consultar_manual" and estado_corrida.get("manual_ya"):
+                    mensajes.append(ToolMessage(
+                        content=estado_corrida["manual_ya"] + "\nNo vuelvas a consultar el manual en este turno: usá este resultado.",
+                        tool_call_id=llamada["id"],
+                    ))
+                    continue
 
                 herramientas_usadas.append(nombre_tool)
                 meta = METADATOS_HERRAMIENTAS.get(
@@ -186,9 +192,12 @@ def responder(
                     "duracion_ms": ms_tool,
                 })
                 # Enviar versión compacta al LLM para no agotar los 8000 TPM de Groq
+                compacta = _compactar_salida_para_llm(nombre_tool, salida)
+                if nombre_tool == "consultar_manual" and not error_tool:
+                    estado_corrida["manual_ya"] = compacta
                 mensajes.append(
                     ToolMessage(
-                        content=_compactar_salida_para_llm(nombre_tool, salida),
+                        content=compacta,
                         tool_call_id=llamada["id"],
                     )
                 )
@@ -303,6 +312,12 @@ def _limpiar_markdown_llm(texto: str) -> str:
     # Limpiar posibles etiquetas HTML residuales simples como <b> o </b>
     resultado = re.sub(r"</?\s*b\s*>", "**", resultado, flags=re.IGNORECASE)
     resultado = re.sub(r"</?\s*i\s*>", "*", resultado, flags=re.IGNORECASE)
+    resultado = re.sub(
+        r"[ \t]*[\[【(]\s*[A-Za-z][A-Za-z0-9_]*-\d{2,}\s*[\]】)]"
+        r"|[ \t]*\b(?:manual_tasacion|ley_25326|decreto_1558|codigo_civil|codigo_urbanistico|codigo_edificacion)-\d{3}\b",
+        "",
+        resultado,
+    )
     return resultado
 
 
@@ -395,10 +410,17 @@ def _compactar_salida_para_llm(nombre_tool: str, salida: str) -> str:
 
     if nombre_tool == "consultar_manual":
         citas = [
-            {"id": c.get("id"), "titulo": c.get("titulo"), "texto": (c.get("texto") or "")[:280]}
-            for c in (carga.get("citas") or [])[:2]
+            {
+                "documento": c.get("titulo") or c.get("documento"),
+                "apartado": c.get("seccion") or c.get("titulo"),
+                "texto": (c.get("texto") or "")[:280],
+            }
+            for c in (carga.get("citas") or [])[:4]
         ]
-        return json.dumps({"respuesta": (carga.get("respuesta") or "")[:450], "citas": citas}, ensure_ascii=False)
+        return json.dumps(
+            {"respuesta": (carga.get("respuesta") or "")[:1800], "citas": citas},
+            ensure_ascii=False,
+        )
 
     if nombre_tool == "consultar_sql":
         return json.dumps(

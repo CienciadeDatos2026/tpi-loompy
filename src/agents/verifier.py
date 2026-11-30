@@ -173,7 +173,8 @@ def verificar_respuesta(
         citas = carga.get("citas") or []
         ids_citas = [str(c.get("id")) for c in citas if c.get("id")]
         titulos = [str(c.get("titulo") or "").strip() for c in citas if c.get("titulo")]
-        if (ids_citas or titulos) and not any(cid in texto for cid in ids_citas) and "manual" not in texto.lower():
+        nombra_fuente = "manual" in texto.lower() or any(t.lower() in texto.lower() for t in titulos if t)
+        if (ids_citas or titulos) and not nombra_fuente:
             ref_humana = ", ".join(dict.fromkeys(t for t in titulos if t)) or "Manual de tasación"
             texto += f"\n\n*Referencia: Manual de tasación ({ref_humana}).*"
             ajustes_aplicados.append("Se anexó referencia al manual de tasación.")

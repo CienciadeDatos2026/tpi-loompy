@@ -1,6 +1,7 @@
 import html
 import re
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -27,6 +28,27 @@ if not st.session_state.get("_en_router"):
 
 cargar_css(Path(__file__).with_suffix(".css"))
 
+_RAG_LISTO = False
+
+
+def _calentar_rag() -> None:
+    global _RAG_LISTO
+    if _RAG_LISTO:
+        return
+    _RAG_LISTO = True
+
+    def _tarea() -> None:
+        try:
+            from src.rag.buscar import precalentar
+            precalentar()
+        except Exception:
+            return
+
+    threading.Thread(target=_tarea, name="rag-precalentar", daemon=True).start()
+
+
+_calentar_rag()
+
 HERRAMIENTAS_UI: dict[str, tuple[str, str]] = {
     "sugerir_precio": ("Tasador ML", "cl-pill--ml"),
     "consultar_sql": ("Text-to-SQL", "cl-pill--sql"),
@@ -36,48 +58,108 @@ HERRAMIENTAS_UI: dict[str, tuple[str, str]] = {
     "generar_informe_propietario": ("Informe Dueño", "cl-pill--doc"),
 }
 
-SEMILLAS = [
-    (
-        "Captación en Av. Santa Fe 3200 (+Mapa e Informe)",
-        "Captamos un 3 ambientes de 75 m² en Av. Santa Fe 3200, Palermo, y el dueño pide USD 390.000. Evaluá sobreprecio, proponé la alerta si corresponde y armame el informe para el propietario.",
-    ),
-    (
-        "Tasar 3 amb en Caballito (70 m²)",
-        "Tasame un departamento de 3 ambientes en Caballito de 70 m².",
-    ),
-    (
-        "Barrios de CABA donde piden +20% (Mapa SQL)",
-        "¿En qué barrios el precio pedido por el dueño supera a la tasación en más de un 20%?",
-    ),
-    (
-        "Precedentes guardados en Memoria de Largo Plazo",
-        "¿Qué precedentes de alertas y tasaciones previas tenemos guardados en Palermo?",
-    ),
-    (
-        "¿Qué datos están prohibidos al tasar? (Manual)",
-        "¿Qué datos no se pueden usar al sugerir el precio de una captación?",
-    ),
-    (
-        "Precio del dueño y ley 25.326",
-        "¿Puedo usar el precio pedido por el dueño para tasar y qué dice la ley 25326 sobre sus datos personales?",
-    ),
-    (
-        "Pasamanos y datos del aviso",
-        "¿Qué exige el código de edificación sobre un pasamanos en una escalera y qué datos del aviso sí puedo usar para tasar?",
-    ),
-    (
-        "¿Cómo funciona la alerta del 15%?",
-        "Si el pedido del dueño se va muy arriba del rango, ¿qué hay que hacer y quién lo aprueba?",
-    ),
-    (
-        "Consulta fuera de alcance (Alquiler / Córdoba)",
-        "Tasame un departamento de 2 ambientes en alquiler en Córdoba de 55 m².",
-    ),
+_ICONO = (
+    "<svg viewBox='0 0 24 24' aria-hidden='true'>{d}</svg>"
+)
+OPCIONES = [
+    {
+        "herramienta": "Tasador",
+        "icono": "<path d='M4 11.5 12 5l8 6.5'/><path d='M6.5 10.8V19h11v-8.2'/>",
+        "pregunta": "Tasame un departamento de 3 ambientes y 75 m² en Av. Santa Fe 3200, Palermo.",
+    },
+    {
+        "herramienta": "Text-to-SQL",
+        "icono": "<rect x='4' y='5' width='16' height='14' rx='1.5'/><path d='M4 10h16M4 15h16M10 5v14'/>",
+        "pregunta": "¿Cuál es la mediana de USD por m² de departamentos en Palermo?",
+    },
+    {
+        "herramienta": "RAG",
+        "icono": "<path d='M6 4.5h8.5A2.5 2.5 0 0 1 17 7v12.5H8.5A2.5 2.5 0 0 0 6 22z'/><path d='M6 4.5v15'/>",
+        "pregunta": "¿Qué datos no se pueden usar al sugerir el precio de una captación, y qué exige el código de edificación sobre un pasamanos en una escalera?",
+    },
+    {
+        "herramienta": "Memoria",
+        "icono": "<circle cx='12' cy='12' r='8'/><path d='M12 8v4.5l3 2'/>",
+        "pregunta": "¿Qué precedentes de alertas y tasaciones previas tenemos guardados en Palermo?",
+    },
+    {
+        "herramienta": "Alerta",
+        "icono": "<path d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'/><path d='M10 19.5a2 2 0 0 0 4 0'/>",
+        "pregunta": "Captamos un 3 ambientes de 75 m² en Palermo y el dueño pide USD 390.000. ¿Hay que proponer la alerta?",
+    },
+    {
+        "herramienta": "Informe",
+        "icono": "<path d='M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z'/><path d='M14 3.5V8h4'/><path d='M9 13h6M9 16.5h4'/>",
+        "pregunta": "Armame el informe para el propietario de un departamento de 3 ambientes y 70 m² en Caballito.",
+    },
+    {
+        "herramienta": "Fuera de alcance",
+        "icono": "<circle cx='12' cy='12' r='8'/><path d='M7.5 16.5 16.5 7.5'/>",
+        "pregunta": "Tasame un departamento de 2 ambientes en alquiler en Córdoba de 55 m².",
+    },
 ]
 
 
 def _esc(texto: object) -> str:
     return html.escape(str(texto or ""))
+
+
+_ID_FRAGMENTO = re.compile(
+    r"[ \t]*[\[【(]\s*[A-Za-z][A-Za-z0-9_]*-\d{2,}\s*[\]】)]"
+    r"|[ \t]*\b(?:manual_tasacion|ley_25326|decreto_1558|codigo_civil|codigo_urbanistico|codigo_edificacion)-\d{3}\b"
+)
+
+
+def _sin_id_fragmento(texto: str) -> str:
+    return _ID_FRAGMENTO.sub("", texto or "")
+
+
+def _bajar_al_mensaje() -> None:
+    """Lleva la vista al mensaje que acaba de entrar, aunque el usuario estuviera arriba."""
+    st.html(
+        """
+        <div id="cl-ancla-nuevo"></div>
+        <script>
+        (function () {
+          const ir = (suave) => {
+            const nodo = document.getElementById("cl-ancla-nuevo");
+            if (!nodo) return;
+            const main = document.querySelector('[data-testid="stMain"]');
+            const destino = Math.max(
+              0,
+              (main
+                ? nodo.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
+                : nodo.getBoundingClientRect().top + window.scrollY) - 12
+            );
+            const caja = main || document.scrollingElement || document.documentElement;
+            caja.scrollTo({top: destino, behavior: suave ? "smooth" : "auto"});
+          };
+          ir(false);
+          requestAnimationFrame(() => ir(true));
+          [120, 400, 900].forEach((ms) => setTimeout(() => ir(true), ms));
+        })();
+        </script>
+        """,
+        unsafe_allow_javascript=True,
+    )
+
+
+def _render_opciones() -> None:
+    for inicio in range(0, len(OPCIONES), 2):
+        fila = OPCIONES[inicio : inicio + 2]
+        columnas = st.columns(2, gap="small")
+        for offset, opcion in enumerate(fila):
+            idx = inicio + offset
+            with columnas[offset]:
+                st.markdown(
+                    "<div class='cl-globo-ancla'>"
+                    f"<span class='cl-globo-marca' tabindex='0'>{_ICONO.format(d=opcion['icono'])}"
+                    f"<span class='cl-globo-tip'>{_esc(opcion['herramienta'])}</span></span></div>",
+                    unsafe_allow_html=True,
+                )
+                if st.button(opcion["pregunta"], key=f"cl_seed_{idx}", width="stretch"):
+                    st.session_state["pendiente"] = opcion["pregunta"]
+                    st.rerun()
 
 
 def _stream_markdown(texto: str):
@@ -327,33 +409,30 @@ if not st.session_state["chat"]:
         "</div>",
         unsafe_allow_html=True,
     )
-    cols = st.columns(2, gap="small")
-    for idx, (titulo, semilla) in enumerate(SEMILLAS):
-        with cols[idx % 2]:
-            if st.button(titulo, key=f"cl_seed_{idx}", help=semilla, width="stretch"):
-                st.session_state["pendiente"] = semilla
-                st.rerun()
 
-# Historial de mensajes
-for idx_msg, mensaje in enumerate(st.session_state["chat"]):
-    es_usuario = mensaje["rol"] == "asesor"
-    avatar = ":material/person:" if es_usuario else ":material/auto_awesome:"
-    with st.chat_message("user" if es_usuario else "assistant", avatar=avatar):
-        if not es_usuario:
-            _render_traza_guardada(mensaje)
-        st.markdown(mensaje["texto"])
-        if not es_usuario:
-            _render_artefactos_mensaje(mensaje, idx_msg)
-            st.markdown(
-                _footer_html(
-                    mensaje.get("herramientas") or [],
-                    origen=mensaje.get("origen"),
-                    duracion_s=mensaje.get("duracion_s"),
-                    modelo=mensaje.get("modelo"),
-                    verificacion=mensaje.get("verificacion"),
-                ),
-                unsafe_allow_html=True,
-            )
+_render_opciones()
+
+if st.session_state["chat"]:
+    for idx_msg, mensaje in enumerate(st.session_state["chat"]):
+        es_usuario = mensaje["rol"] == "asesor"
+        avatar = ":material/person:" if es_usuario else ":material/auto_awesome:"
+        with st.chat_message("user" if es_usuario else "assistant", avatar=avatar):
+            if not es_usuario:
+                _render_traza_guardada(mensaje)
+            texto_visible = mensaje["texto"] if es_usuario else _sin_id_fragmento(mensaje["texto"])
+            st.markdown(texto_visible)
+            if not es_usuario:
+                _render_artefactos_mensaje(mensaje, idx_msg)
+                st.markdown(
+                    _footer_html(
+                        mensaje.get("herramientas") or [],
+                        origen=mensaje.get("origen"),
+                        duracion_s=mensaje.get("duracion_s"),
+                        modelo=mensaje.get("modelo"),
+                        verificacion=mensaje.get("verificacion"),
+                    ),
+                    unsafe_allow_html=True,
+                )
 
 # Entrada flotante
 pregunta = st.chat_input("¿Qué captación o consulta de CABA querés analizar?")
@@ -363,6 +442,7 @@ if st.session_state.get("pendiente"):
 if pregunta:
     historial_previo = list(st.session_state["chat"])
     st.session_state["chat"].append({"rol": "asesor", "texto": pregunta})
+    _bajar_al_mensaje()
     with st.chat_message("user", avatar=":material/person:"):
         st.markdown(pregunta)
 
@@ -392,7 +472,7 @@ if pregunta:
                 expanded=False,
             )
 
-        texto = salida.get("respuesta") or ""
+        texto = _sin_id_fragmento(salida.get("respuesta") or "")
         st.write_stream(_stream_markdown(texto))
 
         if salida.get("contexto_sesion"):

@@ -13,18 +13,21 @@ from src.rag.constantes import TEMAS_NORMA, TOP_CONTEXTO
 
 _SISTEMA = """Respondé en español, breve, solo con los fragmentos que te paso.
 Esos fragmentos salen del manual de tasación o de la normativa de referencia: Ley 25.326, decreto 1558/2001, Código Civil y Comercial, Código Urbanístico y Código de Edificación.
-No calcules precios, no completes datos que esos textos no dicen y no cites un id que no esté en los fragmentos.
+No calcules precios y no completes datos que esos textos no dicen.
 No uses una norma para justificar una regla interna de Loompy, ni el manual para afirmar lo que dice una ley.
+No escribas el id interno del fragmento ni corchetes con códigos (nada de manual_tasacion-008 ni 【】).
+Citá con el documento y el apartado, así:
+Fuente: Manual de tasación, apartado "Qué datos no se pueden usar".
 Usá exactamente este formato y omití la sección que no tenga fragmentos:
 
 Respuesta:
 - ...
 
 Regla interna:
-- [id_fragmento] frase apoyada en ese fragmento del manual
+- Fuente: Manual de tasación, apartado "título". Frase apoyada en ese fragmento.
 
 Normativa:
-- [id_fragmento] frase apoyada en ese fragmento de la normativa
+- Fuente: nombre del código o de la ley, apartado "título". Frase apoyada en ese fragmento.
 
 Si ninguno alcanza para la pregunta, la Respuesta tiene que ser:
 - No se encuentra una regla explícita en el manual ni en la normativa de referencia para esta consulta.
@@ -57,8 +60,6 @@ def consultar(
             "\n\n[auditoría] Estas citas no estaban entre los fragmentos enviados: "
             + ", ".join(invalidas)
         )
-    elif sintesis and not validas and not _pide_abstencion(respuesta):
-        respuesta += "\n\n[auditoría] La respuesta no citó ningún fragmento enviado."
     if sin_respaldo:
         respuesta += (
             "\n\n[auditoría] Afirmaciones cuyo fragmento citado no las respalda: "
@@ -67,7 +68,7 @@ def consultar(
     resultado = {
         "pregunta": pregunta,
         "pregunta_normalizada": " ".join(pregunta.split()).strip(),
-        "respuesta": respuesta,
+        "respuesta": _quitar_ids_fragmento(respuesta),
         "citas": citas,
         "modo": recuperado["modo"],
         "version_manual": recuperado["version_manual"],
@@ -125,7 +126,20 @@ def _contexto(citas: list[dict]) -> str:
 
 
 def _bloque(citas: list[dict]) -> str:
-    return "\n\n".join(f"[{cita['id']}] {cita['texto']}" for cita in citas)
+    return "\n\n".join(
+        f"[id interno {cita['id']}, no lo copies] {cita['texto']}" for cita in citas
+    )
+
+
+def _quitar_ids_fragmento(texto: str) -> str:
+    """Saca el código del fragmento. Deja el documento y el apartado."""
+    limpio = re.sub(
+        r"[ \t]*[\[【(]\s*[A-Za-z][A-Za-z0-9_]*-\d{2,}\s*[\]】)]"
+        r"|[ \t]*\b(?:manual_tasacion|ley_25326|decreto_1558|codigo_civil|codigo_urbanistico|codigo_edificacion)-\d{3}\b",
+        "",
+        texto or "",
+    )
+    return re.sub(r"[ \t]+\n", "\n", limpio)
 
 
 def _afirmaciones(respuesta: str, citas: list[dict]) -> list[dict]:

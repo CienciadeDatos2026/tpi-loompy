@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import threading
 from pathlib import Path
 
 import duckdb
@@ -14,15 +15,27 @@ from src.rag.chunking import bloques
 from src.rag.texto import sin_acentos
 
 
+_VERSION_LOCK = threading.Lock()
+_VERSION_CACHE: tuple[tuple, str] | None = None
+
+
 def version_manual_actual() -> str:
     """Hash corto del corpus. Cambia si cambia el manual o la normativa."""
-    resumen = hashlib.sha256()
-    for path in archivos_corpus():
-        resumen.update(path.name.encode("utf-8"))
-        resumen.update(b"\0")
-        resumen.update(path.read_bytes())
-        resumen.update(b"\0")
-    return resumen.hexdigest()[:12]
+    global _VERSION_CACHE
+    archivos = list(archivos_corpus())
+    firma = tuple((path.name, path.stat().st_mtime_ns, path.stat().st_size) for path in archivos)
+    with _VERSION_LOCK:
+        if _VERSION_CACHE is not None and _VERSION_CACHE[0] == firma:
+            return _VERSION_CACHE[1]
+        resumen = hashlib.sha256()
+        for path in archivos:
+            resumen.update(path.name.encode("utf-8"))
+            resumen.update(b"\0")
+            resumen.update(path.read_bytes())
+            resumen.update(b"\0")
+        version = resumen.hexdigest()[:12]
+        _VERSION_CACHE = (firma, version)
+        return version
 
 
 def fragmentar() -> tuple[pd.DataFrame, pd.DataFrame]:

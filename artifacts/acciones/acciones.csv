@@ -1,3 +1,5 @@
-id,creada_en,estado,barrio,tipologia,metros,precio_dueno,precio_sugerido,techo_rango,motivo
-93152bfa,2026-11-10T05:00:52+00:00,aprobada,Palermo,Departamento,75.0,400000.0,263156.0,288621.0,Pedido del dueño más de 15% sobre el techo del rango
-ce3d6230,2026-11-25T16:08:21+00:00,propuesta,Palermo,Departamento,,400000.0,268178.0,293643.0,Precio del dueño supera en más del 15% el techo del rango sugerido
+id,creada_en,estado,barrio,tipologia,metros,precio_dueno,precio_sugerido,techo_rango,motivo,nota_revision,revisada_en
+93152bfa,2026-11-10T05:00:52+00:00,aprobada,Palermo,Departamento,75.0,400000.0,263156.0,288621.0,Pedido del dueño más de 15% sobre el techo del rango,,
+ce3d6230,2026-11-25T16:08:21+00:00,propuesta,Palermo,Departamento,,400000.0,268178.0,293643.0,Precio del dueño supera en más del 15% el techo del rango sugerido,,
+66f7b22c,2026-11-30T22:53:39+00:00,propuesta,Palermo,Departamento,75.0,390000.0,273493.0,292503.0,Precio del dueño supera en más del 15% el techo del rango sugerido,,
+f784c684,2026-11-30T23:12:31+00:00,propuesta,Palermo,Departamento,75.0,390000.0,268949.0,287959.0,Precio del dueño supera en más del 15% el techo del rango sugerido,,

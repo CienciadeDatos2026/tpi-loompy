@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.config import ARTIFACTS
 from src.rag.constantes import RRF_K, TEMAS_NORMA, TOP_CONTEXTO, TOP_RECUPERAR, UMBRAL_DENSO, UMBRAL_LEXICO
-from src.rag.indice import asegurar_indice, cargar_modelo, chroma_responde, leer_puntero
+from src.rag.indice import asegurar_indice, cargar_modelo, leer_puntero
 from src.rag.texto import sin_acentos
 
 _STOP = {
@@ -20,6 +20,37 @@ _STOP = {
     "los", "mas", "me", "mi", "muy", "o", "para", "por", "que", "se", "si", "su", "sus",
     "te", "un", "una", "y", "ya", "no", "cual", "cuando", "donde",
 }
+
+
+_MATERIAL: dict | None = None
+_LEXICO: dict[tuple, tuple[_BM25, list[str]]] = {}
+
+
+def precalentar() -> None:
+    """Deja el hash del corpus, la matriz y el modelo de embeddings listos antes de la primera pregunta."""
+    asegurar_indice()
+    if (ARTIFACTS / "rag" / "vectores.npy").exists():
+        _material()
+    try:
+        cargar_modelo()
+    except Exception:
+        return
+
+
+def _material() -> dict:
+    global _MATERIAL
+    carpeta = ARTIFACTS / "rag"
+    npy = carpeta / "vectores.npy"
+    parquet = carpeta / "fragmentos.parquet"
+    firma = (npy.stat().st_mtime_ns, npy.stat().st_size, parquet.stat().st_mtime_ns)
+    if _MATERIAL is not None and _MATERIAL["firma"] == firma:
+        return _MATERIAL
+    fragmentos = pd.read_parquet(parquet)
+    matriz = np.asarray(np.load(npy), dtype=np.float32)
+    normas = np.linalg.norm(matriz, axis=1, keepdims=True)
+    np.maximum(normas, 1e-9, out=normas)
+    _MATERIAL = {"firma": firma, "fragmentos": fragmentos, "matriz": matriz / normas}
+    return _MATERIAL
 
 
 def recuperar(
@@ -33,9 +64,9 @@ def recuperar(
     if len(temas) >= 2:
         return _recuperar_compuesta(pregunta, k, temas[:2], solo_vigentes)
     asegurar_indice()
-    carpeta = ARTIFACTS / "rag"
-    fragmentos = pd.read_parquet(carpeta / "fragmentos.parquet")
-    matriz = np.load(carpeta / "vectores.npy")
+    cargado = _material()
+    fragmentos = cargado["fragmentos"]
+    matriz = cargado["matriz"]
     puntero = leer_puntero()
     corpus = _filtrar(fragmentos, tema, solo_vigentes)
     ambito = "filtrado" if tema else ambito_pregunta(pregunta, corpus)
@@ -49,8 +80,8 @@ def recuperar(
     ms_embedding = int((time.perf_counter() - inicio_embedding) * 1000)
     inicio = time.perf_counter()
     n = min(TOP_RECUPERAR, len(corpus))
-    densos, motor_denso = _densos(consulta, matriz, corpus, n, tema, solo_vigentes)
-    lexicos = _lexicos(pregunta, corpus, n)
+    densos, motor_denso = _densos(consulta, matriz, corpus, n)
+    lexicos = _lexicos(pregunta, corpus, n, tema)
     fusion = _fusionar(densos, lexicos, corpus)
     enviados = fusion[: max(k, 1)]
     ms_recuperacion = int((time.perf_counter() - inicio) * 1000)
@@ -151,29 +182,47 @@ def tokenizar(texto: str) -> list[str]:
     return [token for token in tokens if token not in _STOP and len(token) > 1]
 
 
-def _densos(consulta, matriz, corpus, n, tema, solo_vigentes):
-    posiciones = {str(fila["id_fragmento"]): int(fila["_pos"]) for fila in corpus.to_dict(orient="records")}
-    ordenados = sorted(
-        ((identificador, _coseno(matriz[pos], consulta)) for identificador, pos in posiciones.items()),
-        key=lambda par: -par[1],
-    )
-    if chroma_responde(consulta, n, tema, solo_vigentes):
-        return ordenados[:n], "chroma"
-    return ordenados[:n], "matriz"
+def _densos(consulta, matriz, corpus, n):
+    if corpus.empty:
+        return [], "matriz"
+    norma = float(np.linalg.norm(consulta))
+    if norma <= 1e-9:
+        return [], "matriz"
+    puntajes = matriz[corpus["_pos"].to_numpy(dtype=np.int64)] @ (consulta / norma)
+    n = min(n, len(puntajes))
+    mejores = np.argpartition(-puntajes, n - 1)[:n]
+    mejores = mejores[np.argsort(-puntajes[mejores])]
+    identificadores = corpus["id_fragmento"].astype(str).to_numpy()
+    ordenados = [(identificadores[int(pos)], float(puntajes[int(pos)])) for pos in mejores]
+    puntero = leer_puntero()
+    motor = "chroma" if puntero.get("motor") == "chroma" and puntero.get("coleccion") else "matriz"
+    return ordenados, motor
 
 
-def _lexicos(pregunta: str, corpus: pd.DataFrame, n: int) -> list[tuple[str, float]]:
-    documentos = [tokenizar(texto) for texto in corpus["texto"].astype(str)]
-    if not documentos:
+def _clave_lexica(corpus: pd.DataFrame, tema: str | None) -> tuple:
+    version = str(corpus["version_manual"].iloc[0]) if "version_manual" in corpus.columns and len(corpus) else ""
+    primero = str(corpus["id_fragmento"].iloc[0]) if len(corpus) else ""
+    ultimo = str(corpus["id_fragmento"].iloc[-1]) if len(corpus) else ""
+    return (version, tema or "", len(corpus), primero, ultimo)
+
+
+def _lexicos(pregunta: str, corpus: pd.DataFrame, n: int, tema: str | None = None) -> list[tuple[str, float]]:
+    if corpus.empty:
         return []
-    motor = _BM25(documentos)
+    clave = _clave_lexica(corpus, tema)
+    guardado = _LEXICO.get(clave)
+    if guardado is None:
+        documentos = [tokenizar(texto) for texto in corpus["texto"].astype(str)]
+        guardado = (_BM25(documentos), corpus["id_fragmento"].astype(str).tolist())
+        _LEXICO[clave] = guardado
+    motor, identificadores = guardado
     puntajes = motor.puntajes(tokenizar(pregunta))
     orden = np.argsort(-np.asarray(puntajes))
     salida = []
     for pos in orden[:n]:
         if puntajes[pos] <= 0:
-            continue
-        salida.append((str(corpus.iloc[int(pos)]["id_fragmento"]), float(puntajes[pos])))
+            break
+        salida.append((identificadores[int(pos)], float(puntajes[pos])))
     return salida
 
 

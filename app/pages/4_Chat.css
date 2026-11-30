@@ -92,6 +92,119 @@
   line-height: 1.5;
 }
 
+[data-testid="stHorizontalBlock"]:has(.cl-globo-ancla) {
+  overflow: visible !important;
+  padding-top: 11px;
+  margin-bottom: -6px;
+}
+[data-testid="stColumn"]:has(.cl-globo-ancla),
+[data-testid="column"]:has(.cl-globo-ancla),
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stVerticalBlock"],
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stVerticalBlockBorderWrapper"] {
+  position: relative !important;
+  overflow: visible !important;
+}
+[data-testid="stElementContainer"]:has(.cl-globo-ancla),
+[data-testid="element-container"]:has(.cl-globo-ancla) {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+  z-index: 6;
+  width: 26px !important;
+  height: 26px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  transform: translate(28%, -42%);
+  pointer-events: auto;
+}
+[data-testid="stHtml"]:has(#cl-ancla-nuevo),
+.stHtml:has(#cl-ancla-nuevo) {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.cl-globo-ancla {
+  width: 26px;
+  height: 26px;
+  line-height: 0;
+}
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stButton"] button,
+[data-testid="column"]:has(.cl-globo-ancla) .stButton > button {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  line-height: 1.28 !important;
+  padding: 0.42rem 0.72rem !important;
+  font-size: 0.78rem !important;
+}
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stButton"] button *,
+[data-testid="column"]:has(.cl-globo-ancla) .stButton > button * {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+}
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stButton"] button p,
+[data-testid="stColumn"]:has(.cl-globo-ancla) [data-testid="stButton"] [data-testid="stMarkdownContainer"],
+[data-testid="column"]:has(.cl-globo-ancla) .stButton > button p {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  line-height: 1.28 !important;
+  font-size: 0.78rem !important;
+  margin: 0 !important;
+}
+.cl-globo-marca {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--lp-accent);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: help;
+}
+.cl-globo-marca svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--lp-accent);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cl-globo-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  white-space: nowrap;
+  background: var(--lp-primary);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  padding: 0.35rem 0.5rem;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.cl-globo-marca:hover .cl-globo-tip,
+.cl-globo-marca:focus .cl-globo-tip,
+.cl-globo-marca:focus-visible .cl-globo-tip {
+  display: block;
+}
+@media (max-width: 640px) {
+  .cl-globos { grid-template-columns: 1fr; }
+}
+
 /* Botones: alineados al sistema de diseño LoomPy (border 1px #333 + shadow 0 2px 0 #333) */
 .stApp div.stButton > button,
 .stApp div.stDownloadButton > button {

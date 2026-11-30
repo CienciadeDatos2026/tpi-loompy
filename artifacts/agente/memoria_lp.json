@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "actualizada_en": "2026-11-30T23:14:13+00:00",
+  "tasaciones": [
+    {
+      "id": "5727dec3",
+      "fecha": "2026-11-30T22:43:38+00:00",
+      "barrio": "Palermo",
+      "direccion": "Av. Santa Fe 3200",
+      "tipologia": "Departamento",
+      "metros": 75.0,
+      "precio_sugerido": 268949.0,
+      "usd_m2": 3586.0,
+      "piso": 251248.0,
+      "techo": 287959.0,
+      "precio_dueno": null,
+      "desvio_vs_dueno": null,
+      "alerta_sobreprecio": false,
+      "descripcion": ""
+    },
+    {
+      "id": "3ca11f15",
+      "fecha": "2026-11-30T22:47:48+00:00",
+      "barrio": "Caballito",
+      "direccion": "Caballito, CABA",
+      "tipologia": "Departamento",
+      "metros": 70.0,
+      "precio_sugerido": 198234.0,
+      "usd_m2": 2831.9,
+      "piso": 185392.0,
+      "techo": 212539.0,
+      "precio_dueno": null,
+      "desvio_vs_dueno": null,
+      "alerta_sobreprecio": false,
+      "descripcion": ""
+    },
+    {
+      "id": "7101b3bc",
+      "fecha": "2026-11-30T23:11:40+00:00",
+      "barrio": "Palermo",
+      "direccion": "Av. Santa Fe 3200",
+      "tipologia": "Departamento",
+      "metros": 75.0,
+      "precio_sugerido": 268949.0,
+      "usd_m2": 3586.0,
+      "piso": 251248.0,
+      "techo": 287959.0,
+      "precio_dueno": null,
+      "desvio_vs_dueno": null,
+      "alerta_sobreprecio": false,
+      "descripcion": ""
+    },
+    {
+      "id": "bde3e699",
+      "fecha": "2026-11-30T23:14:13+00:00",
+      "barrio": "Caballito",
+      "direccion": "Caballito, CABA",
+      "tipologia": "Departamento",
+      "metros": 70.0,
+      "precio_sugerido": 198234.0,
+      "usd_m2": 2831.9,
+      "piso": 185392.0,
+      "techo": 212539.0,
+      "precio_dueno": null,
+      "desvio_vs_dueno": null,
+      "alerta_sobreprecio": false,
+      "descripcion": ""
+    }
+  ],
+  "decisiones_hitl": []
+}

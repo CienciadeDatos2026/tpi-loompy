@@ -41,22 +41,43 @@ with formulario:
         cubiertos = c7.number_input("Metros cubiertos", min_value=0.0, max_value=1000.0, value=0.0, step=1.0, help="Opcional")
         pedido = c8.number_input("Lo que pide el dueño", min_value=0.0, value=180000.0, step=1000.0, help="En dólares. Si no lo sabés, dejalo en cero.")
         descripcion = st.text_area("Descripción", placeholder="Luminoso, apto crédito, a estrenar…")
-        enviar = st.form_submit_button("Sugerir precio", type="primary")
+        tasando = st.session_state.get("tasando", False)
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            enviar = st.form_submit_button(
+                "Sugerir precio",
+                type="primary",
+                disabled=tasando,
+            )
+            if tasando:
+                st.html(
+                    "<span class='tas-carga' role='status' aria-label='Calculando el precio'></span>",
+                    width="content",
+                )
 
 if enviar:
+    st.session_state["tasando"] = True
+    st.rerun()
+
+if st.session_state.get("tasando"):
     from src.predict import sugerir
 
-    st.session_state["ultima"] = sugerir(
-        barrio=barrio,
-        tipologia=tipologia,
-        metros=metros,
-        metros_cubiertos=cubiertos or None,
-        ambientes=ambientes,
-        dormitorios=dormitorios,
-        banos=banos,
-        precio_dueno=pedido or None,
-        descripcion=descripcion or None,
-    )
+    try:
+        st.session_state["ultima"] = sugerir(
+            barrio=barrio,
+            tipologia=tipologia,
+            metros=metros,
+            metros_cubiertos=cubiertos or None,
+            ambientes=ambientes,
+            dormitorios=dormitorios,
+            banos=banos,
+            precio_dueno=pedido or None,
+            descripcion=descripcion or None,
+        )
+    except Exception:
+        st.session_state["tasando"] = False
+        raise
+    st.session_state["tasando"] = False
+    st.rerun()
 
 resultado = st.session_state.get("ultima")
 with resultado_col:

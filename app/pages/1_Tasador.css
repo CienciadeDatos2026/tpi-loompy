@@ -7,6 +7,25 @@
   margin: 0.25rem 0 0.5rem;
   letter-spacing: -0.03em;
 }
+.tas-carga {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid #f3d2d2;
+  border-top-color: var(--color-accent, #a72424);
+  border-radius: 50%;
+  display: inline-block;
+  animation: tas-giro 0.7s linear infinite;
+}
+@keyframes tas-giro {
+  to { transform: rotate(360deg); }
+}
+[data-testid="stElementContainer"]:has(.tas-carga),
+[data-testid="stHtml"]:has(.tas-carga) {
+  width: fit-content !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
 .vacio {
   background: var(--color-surface);
   border: 1px dashed var(--color-primary);

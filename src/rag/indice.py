@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -17,6 +18,7 @@ from src.rag.corpus import refrescar_fragmentos_publicados, version_manual_actua
 
 _MODELO = None
 _INDEXANDO = False
+_MODELO_LOCK = threading.Lock()
 
 
 def indexar() -> dict:
@@ -122,9 +124,12 @@ def asegurar_indice() -> None:
 
 def cargar_modelo():
     global _MODELO
-    if _MODELO is None:
-        from sentence_transformers import SentenceTransformer
-        _MODELO = SentenceTransformer(MODELO_EMBEDDING)
+    if _MODELO is not None:
+        return _MODELO
+    with _MODELO_LOCK:
+        if _MODELO is None:
+            from sentence_transformers import SentenceTransformer
+            _MODELO = SentenceTransformer(MODELO_EMBEDDING)
     return _MODELO
 
 
