@@ -14,6 +14,8 @@ services:
     volumes:
       - ./.streamlit:/app/.streamlit
       - ./app:/app/app
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
       - ./data:/app/data
       - ./artifacts:/app/artifacts
     restart: unless-stopped

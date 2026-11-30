@@ -1,22 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap');
 
 :root {
-  --claude-bg: #ffffff;
-  --claude-surface: #ffffff;
-  --claude-subtle: #f3f1ea;
-  --claude-user: #eeece4;
-  --claude-border: #e5e1d8;
-  --claude-border-strong: #d5cfc2;
-  --claude-ink: #1f1e1d;
-  --claude-muted: #6b675f;
-  --claude-accent: #a72424;
-  --claude-accent-soft: #f9ecea;
+  --lp-primary: #333333;
+  --lp-accent: #a72424;
+  --lp-accent-soft: #fdeceb;
+  --lp-ok-bg: #eef6ef;
+  --lp-ok-fg: #2f6b45;
+  --lp-bg: #ffffff;
+  --lp-surface: #ffffff;
+  --lp-subtle: #f3f1ea;
+  --lp-user: #eeece4;
+  --lp-input: #f0f0f0;
+  --lp-border: #e5e1d8;
+  --lp-border-strong: #d5cfc2;
+  --lp-muted: #5a5a5a;
 }
 
-/* Lienzo cálido y columna centrada tipo Claude */
 .stApp {
-  background: var(--claude-bg) !important;
-  color: var(--claude-ink) !important;
+  background: var(--lp-bg) !important;
+  color: var(--lp-primary) !important;
 }
 .block-container {
   max-width: 780px !important;
@@ -24,10 +26,56 @@
   padding-bottom: 5rem !important;
 }
 
-/* Pantalla vacía centrada estilo Claude */
+/* Barra superior discreta con contexto de memoria */
+.claude-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--lp-border);
+}
+.claude-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.claude-mem-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--lp-primary);
+  background: var(--lp-subtle);
+  border: 1px solid var(--lp-primary);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+}
+.claude-mem-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--lp-accent);
+  display: inline-block;
+}
+.claude-lp-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lp-muted);
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border-strong);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+/* Pantalla vacía centrada */
 .claude-hero {
   text-align: center;
-  padding: 3.2rem 1rem 1.8rem;
+  padding: 2.5rem 1rem 1.5rem;
 }
 .claude-hero h1 {
   font-family: 'Newsreader', Georgia, serif !important;
@@ -35,77 +83,89 @@
   font-size: 2.25rem !important;
   line-height: 1.18 !important;
   letter-spacing: -0.02em !important;
-  color: var(--claude-ink) !important;
-  margin: 0 0 0.65rem 0 !important;
+  color: var(--lp-primary) !important;
+  margin: 0 0 0.6rem 0 !important;
 }
 .claude-hero p {
   font-size: 0.95rem;
-  color: var(--claude-muted);
-  max-width: 520px;
+  color: var(--lp-muted);
+  max-width: 540px;
   margin: 0 auto 1.25rem;
   line-height: 1.5;
 }
 
-/* Botones de sugerencia suaves (sin borde grueso ni sombra dura) */
-.stApp div.stButton > button {
-  background: var(--claude-surface) !important;
-  color: var(--claude-ink) !important;
-  border: 1px solid var(--claude-border) !important;
-  border-radius: var(--radius-sm) !important;
-  box-shadow: 0 1px 2px rgba(31, 30, 29, 0.04) !important;
-  padding: 0.65rem 0.85rem !important;
-  font-weight: 500 !important;
-  font-size: 0.86rem !important;
-  text-align: left !important;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.12s ease !important;
+/* Botones: alineados al sistema de diseño LoomPy (border 1px #333 + shadow 0 2px 0 #333) */
+.stApp div.stButton > button,
+.stApp div.stDownloadButton > button {
+  background: var(--lp-surface) !important;
+  color: var(--lp-primary) !important;
+  border: 1px solid var(--lp-primary) !important;
+  border-radius: var(--radius-sm, 12px) !important;
+  box-shadow: 0 2px 0 0 var(--lp-primary) !important;
+  padding: 0.52rem 1rem !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  text-align: center !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease !important;
 }
-.stApp div.stButton > button:hover {
-  background: var(--claude-subtle) !important;
-  border-color: var(--claude-border-strong) !important;
+.stApp div.stButton > button:hover,
+.stApp div.stDownloadButton > button:hover {
+  background: var(--lp-input) !important;
 }
-.stApp div.stButton > button:active {
-  transform: translateY(0.5px) !important;
-  box-shadow: none !important;
+.stApp div.stButton > button[kind='primary'] {
+  background: var(--lp-accent) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--lp-primary) !important;
+  box-shadow: 0 2px 0 0 var(--lp-primary) !important;
 }
-.stApp div.stButton > button * {
-  color: var(--claude-ink) !important;
+.stApp div.stButton > button[kind='primary']:hover {
+  background: #8f1e1e !important;
+}
+.stApp div.stButton > button[kind='primary'] * {
+  color: #ffffff !important;
+}
+.stApp div.stButton > button:not([kind='primary']) *,
+.stApp div.stDownloadButton > button * {
+  color: var(--lp-primary) !important;
+}
+.stApp div.stButton > button:active,
+.stApp div.stDownloadButton > button:active {
+  transform: translateY(1px) !important;
+  box-shadow: 0 1px 0 0 var(--lp-primary) !important;
 }
 
-/* Mensajes: usuario en burbuja cálida, asistente limpio sobre el lienzo */
+/* Mensajes del chat */
 [data-testid='stChatMessage'] {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
   padding: 0.55rem 0 !important;
-  margin-bottom: 0.4rem !important;
+  margin-bottom: 0.45rem !important;
   gap: 0.85rem !important;
 }
 [data-testid='stChatMessage']:has([data-testid='chatAvatarIcon-user']) {
-  background: var(--claude-user) !important;
-  border: 1px solid var(--claude-border) !important;
-  border-radius: var(--radius-md) !important;
+  background: var(--lp-user) !important;
+  border: 1px solid var(--lp-border-strong) !important;
+  border-radius: var(--radius-md, 16px) !important;
   padding: 0.85rem 1.15rem !important;
   margin: 0.65rem 0 0.9rem !important;
 }
 [data-testid='stChatMessage'] p,
 [data-testid='stChatMessage'] li {
   font-size: 0.97rem !important;
-  line-height: 1.65 !important;
-  color: var(--claude-ink) !important;
+  line-height: 1.62 !important;
+  color: var(--lp-primary) !important;
 }
 
-/* Bloque de pensamiento / herramientas tipo Claude */
+/* Bloque desplegable de traza de pensamiento */
 [data-testid='stChatMessage'] [data-testid='stExpander'],
 [data-testid='stChatMessage'] [data-testid='stStatusWidget'] {
-  background: var(--claude-subtle) !important;
-  border: 1px solid var(--claude-border) !important;
-  border-radius: var(--radius-md) !important;
+  background: var(--lp-subtle) !important;
+  border: 1px solid var(--lp-border-strong) !important;
+  border-radius: var(--radius-md, 14px) !important;
   box-shadow: none !important;
-  margin-bottom: 0.85rem !important;
+  margin-bottom: 0.75rem !important;
   overflow: hidden !important;
 }
 [data-testid='stChatMessage'] [data-testid='stExpander'] details,
@@ -116,144 +176,198 @@
 [data-testid='stChatMessage'] [data-testid='stExpander'] summary,
 [data-testid='stChatMessage'] [data-testid='stStatusWidget'] summary {
   font-size: 0.84rem !important;
-  font-weight: 500 !important;
-  color: var(--claude-muted) !important;
+  font-weight: 600 !important;
+  color: var(--lp-muted) !important;
 }
 
-/* Línea de tiempo minimalista dentro del bloque de pensamiento */
+/* Línea de tiempo limpia en español dentro de la traza */
 .cl-step {
   position: relative;
-  padding: 0.4rem 0 0.55rem 1rem;
-  margin: 0.25rem 0 0.25rem 0.35rem;
-  border-left: 1.5px solid var(--claude-border-strong);
+  padding: 0.35rem 0 0.45rem 0.95rem;
+  margin: 0.2rem 0 0.2rem 0.35rem;
+  border-left: 1.5px solid var(--lp-border-strong);
 }
 .cl-step:last-child {
-  padding-bottom: 0.2rem;
+  padding-bottom: 0.15rem;
 }
 .cl-step-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.15rem;
 }
 .cl-dot {
   position: absolute;
   left: -5px;
-  top: 0.62rem;
+  top: 0.56rem;
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--claude-border-strong);
+  background: var(--lp-border-strong);
 }
 .cl-dot--tool {
-  background: var(--claude-accent);
+  background: var(--lp-accent);
+}
+.cl-dot--verify {
+  background: var(--lp-ok-fg);
 }
 .cl-step-title {
   font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--claude-ink);
+  font-weight: 700;
+  color: var(--lp-primary);
 }
 .cl-step-time {
   margin-left: auto;
-  font-size: 0.74rem;
-  color: var(--claude-muted);
+  font-size: 0.73rem;
+  color: var(--lp-muted);
   font-variant-numeric: tabular-nums;
 }
 .cl-step-thought {
-  font-size: 0.84rem;
-  color: var(--claude-muted);
-  line-height: 1.5;
-  white-space: pre-wrap;
+  font-size: 0.83rem;
+  color: var(--lp-muted);
+  line-height: 1.45;
 }
 .cl-tool-card {
-  margin-top: 0.35rem;
-  background: var(--claude-surface);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 0.75rem;
+  margin-top: 0.28rem;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 10px;
+  padding: 0.48rem 0.7rem;
 }
-.cl-tool-args {
-  font-size: 0.76rem;
-  color: var(--claude-muted);
-  margin-bottom: 0.25rem;
-  word-break: break-word;
-}
-.cl-tool-args code {
-  background: var(--claude-subtle);
-  color: var(--claude-ink);
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-sm);
+.cl-tool-meta {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--lp-muted);
+  margin-bottom: 0.15rem;
 }
 .cl-tool-result {
   font-size: 0.83rem;
-  color: var(--claude-ink);
-  line-height: 1.45;
-}
-.cl-cite-list {
-  margin-top: 0.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.cl-cite {
-  background: var(--claude-bg);
-  border: 1px solid var(--claude-border);
-  border-radius: var(--radius-md);
-  padding: 0.4rem 0.6rem;
-  font-size: 0.79rem;
-  color: var(--claude-ink);
-}
-.cl-cite span {
-  display: block;
-  color: var(--claude-muted);
-  margin-top: 0.1rem;
+  color: var(--lp-primary);
+  line-height: 1.42;
 }
 
-/* Badges discretos */
+/* Tarjetas nativas LoomPy (idénticas a 1_Tasador.py y globals.css) */
+.lp-ficha-chat {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-primary);
+  border-radius: var(--radius-md, 16px);
+  box-shadow: 0 2px 0 0 var(--lp-primary);
+  padding: 1rem 1.15rem;
+  margin: 0.75rem 0 0.5rem;
+}
+.lp-kicker-chat {
+  color: var(--lp-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.2rem;
+}
+.lp-title-chat {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--lp-primary);
+  margin: 0 0 0.2rem;
+}
+.lp-sub-chat {
+  font-size: 0.86rem;
+  color: var(--lp-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.lp-alerta-box {
+  background: var(--lp-accent-soft);
+  border: 1px solid var(--lp-primary);
+  border-left: 4px solid var(--lp-accent);
+  box-shadow: 0 2px 0 0 var(--lp-primary);
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-sm, 12px);
+  color: var(--lp-primary);
+  margin: 0.75rem 0 0.5rem;
+}
+.lp-ok-box {
+  background: var(--lp-ok-bg);
+  border: 1px solid var(--lp-primary);
+  border-left: 4px solid var(--lp-ok-fg);
+  box-shadow: 0 2px 0 0 var(--lp-primary);
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-sm, 12px);
+  color: var(--lp-primary);
+  margin: 0.75rem 0 0.5rem;
+}
+.lp-box-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--lp-primary);
+  margin-bottom: 0.2rem;
+}
+.lp-box-body {
+  font-size: 0.86rem;
+  color: var(--lp-primary);
+  line-height: 1.45;
+}
+
+/* Pills de herramientas */
 .cl-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   font-size: 0.73rem;
-  font-weight: 600;
-  padding: 0.16rem 0.55rem;
+  font-weight: 700;
+  padding: 0.16rem 0.58rem;
   border-radius: 999px;
-  border: 1px solid var(--claude-border);
-  background: var(--claude-surface);
-  color: var(--claude-muted);
+  border: 1px solid var(--lp-primary);
+  background: var(--lp-surface);
+  color: var(--lp-primary);
 }
 .cl-pill--ml {
-  color: var(--claude-accent);
-  background: var(--claude-accent-soft);
-  border-color: #ebc9c5;
+  color: var(--lp-accent);
+  background: var(--lp-accent-soft);
+  border-color: var(--lp-accent);
 }
 .cl-pill--sql {
-  color: #294c7a;
-  background: #eff4fb;
-  border-color: #d2e0f3;
+  color: #1f4b82;
+  background: #eef3fb;
+  border-color: #1f4b82;
 }
 .cl-pill--rag {
-  color: #27583b;
-  background: #eff7f1;
-  border-color: #cfe5d5;
+  color: #245b3a;
+  background: #eef6ef;
+  border-color: #245b3a;
 }
 .cl-pill--alert {
-  color: #8a4b08;
-  background: #fdf4e7;
-  border-color: #efd8b5;
+  color: #8f4b00;
+  background: #fff5e5;
+  border-color: #8f4b00;
+}
+.cl-pill--mem {
+  color: #5b3a78;
+  background: #f5effa;
+  border-color: #5b3a78;
+}
+.cl-pill--doc {
+  color: var(--lp-primary);
+  background: var(--lp-input);
+  border-color: var(--lp-primary);
+}
+.cl-pill--ok {
+  color: var(--lp-ok-fg);
+  background: var(--lp-ok-bg);
+  border-color: var(--lp-ok-fg);
 }
 
-/* Pie sutil de respuesta */
+/* Pie de respuesta */
 .cl-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   padding-top: 0.55rem;
-  border-top: 1px solid var(--claude-border);
+  border-top: 1px solid var(--lp-border);
 }
 .cl-footer-left,
 .cl-footer-right {
@@ -262,10 +376,10 @@
   align-items: center;
   gap: 0.35rem;
   font-size: 0.74rem;
-  color: var(--claude-muted);
+  color: var(--lp-muted);
 }
 
-/* Composer flotante estilo Claude */
+/* Barra de entrada inferior */
 [data-testid='stBottom'],
 [data-testid='stBottom'] > div {
   background: transparent !important;
@@ -273,7 +387,7 @@
 [data-testid='stBottomBlockContainer'] {
   background: linear-gradient(
     to top,
-    var(--claude-bg) 78%,
+    var(--lp-bg) 78%,
     rgba(255, 255, 255, 0)
   ) !important;
   padding-top: 0.75rem !important;
@@ -283,26 +397,18 @@
   margin: 0 auto !important;
 }
 [data-testid='stChatInput'] > div {
-  background: var(--claude-surface) !important;
-  border: 1px solid var(--claude-border-strong) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: 0 4px 18px rgba(31, 30, 29, 0.06) !important;
+  background: var(--lp-surface) !important;
+  border: 1.5px solid var(--lp-primary) !important;
+  border-radius: var(--radius-md, 16px) !important;
+  box-shadow: 0 2px 0 0 var(--lp-primary) !important;
   padding: 0.2rem 0.35rem !important;
 }
-[data-testid='stChatInput'] > div:focus-within {
-  border-color: var(--claude-accent) !important;
-  box-shadow: 0 4px 20px rgba(167, 36, 36, 0.1) !important;
-}
 [data-testid='stChatInput'] textarea {
-  color: var(--claude-ink) !important;
+  color: var(--lp-primary) !important;
   font-size: 0.95rem !important;
 }
 [data-testid='stChatInputSubmitButton'] {
-  background: var(--claude-accent) !important;
+  background: var(--lp-accent) !important;
   color: #ffffff !important;
-  border-radius: var(--radius-md) !important;
-}
-
-[data-testid='stBaseButton-secondary'] {
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-md, 99px) !important;
 }
