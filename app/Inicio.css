@@ -39,9 +39,10 @@ section[data-testid='stSidebar'],
   display: block;
 }
 .bento-hero-title {
-  font-size: 1.55rem;
-  font-weight: 700 !important;
-  line-height: 1.25;
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-size: 2rem;
+  font-weight: 400 !important;
+  line-height: 1.2;
   color: var(--color-primary) !important;
   margin: 0 0 0.45rem 0 !important;
   letter-spacing: -0.02em;
