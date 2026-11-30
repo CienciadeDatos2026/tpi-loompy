@@ -9,7 +9,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from app.estilo import ROJO, aplicar, miles
+from app.estilo import aplicar, miles
+from app.graficos import grafico_motivos_rechazo
 from src.config import ARTIFACTS
 
 aplicar(
@@ -68,8 +69,8 @@ if not controles.empty:
 st.subheader("Por qué se rechazó una captación")
 motivos = reporte.get("auditoria_filas", {}).get("por_motivo") or {}
 if motivos:
-    serie = pd.Series({MOTIVOS.get(k, k): v for k, v in motivos.items()}, name="Captaciones")
-    st.bar_chart(serie, color=ROJO)
+    motivos_legibles = {MOTIVOS.get(k, k): int(v) for k, v in motivos.items()}
+    grafico_motivos_rechazo(motivos_legibles)
 else:
     st.caption("Ninguna captación de este recorte fue rechazada.")
 

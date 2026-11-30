@@ -6,6 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from app.iconos import css_iconos_sidebar
+
 ROJO = "#a72424"
 NEGRO = "#333333"
 CREMA = "#f0f0f0"
@@ -42,6 +44,7 @@ def iniciar_base(titulo_pagina: str = "LoomPy") -> None:
         initial_sidebar_state="expanded",
     )
     cargar_css(GLOBALS_CSS)
+    st.markdown(css_iconos_sidebar(), unsafe_allow_html=True)
 
 
 def aplicar(titulo: str, bajada: str) -> None:

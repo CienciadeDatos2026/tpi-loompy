@@ -7,6 +7,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ICONOS: dict[str, str] = {
+    "inicio": (
+        "<svg viewBox='0 0 24 24' aria-hidden='true'>"
+        "<rect x='3' y='3' width='7.5' height='7.5' rx='1.5'/>"
+        "<rect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/>"
+        "<rect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/>"
+        "<rect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/>"
+        "</svg>"
+    ),
     "tasador": (
         "<svg viewBox='0 0 24 24' aria-hidden='true'>"
         "<path d='M3 10.5L12 3l9 7.5'/>"
@@ -154,3 +162,61 @@ def render_bento_inicio(logo_path: Path) -> str:
 
     partes.append("</div>")
     return "".join(partes)
+
+
+def _svg_data_uri(svg: str) -> str:
+    """Convierte un SVG inline de ICONOS en data URI base64 listo para CSS mask-image."""
+    svg_mask = svg.replace(
+        "<svg ",
+        "<svg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='#000' "
+        "stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round' ",
+        1,
+    )
+    codificado = base64.b64encode(svg_mask.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{codificado}"
+
+
+def css_iconos_sidebar() -> str:
+    """Genera el bloque <style> que agrega los íconos SVG de Inicio al sidebar."""
+    rutas = [
+        ("li:first-child a[href$='/']", "inicio"),
+        ("a[href$='/Tasador' i]", "tasador"),
+        ("a[href$='/Mercado' i]", "mercado"),
+        ("a[href$='/Pipeline' i]", "pipeline"),
+        ("a[href$='/Chat' i]", "chat"),
+        ("a[href$='/Bitacora' i]", "bitacora"),
+    ]
+    reglas = [
+        "[data-testid='stSidebarNav'] a {"
+        "  display: flex !important;"
+        "  align-items: center !important;"
+        "  gap: 0.55rem !important;"
+        "  padding: 0.5rem 0.65rem !important;"
+        "}",
+        "[data-testid='stSidebarNav'] a::before {"
+        "  content: '';"
+        "  display: inline-block;"
+        "  width: 17px;"
+        "  height: 17px;"
+        "  flex-shrink: 0;"
+        "  background-color: currentColor;"
+        "  -webkit-mask-size: contain;"
+        "  mask-size: contain;"
+        "  -webkit-mask-repeat: no-repeat;"
+        "  mask-repeat: no-repeat;"
+        "  -webkit-mask-position: center;"
+        "  mask-position: center;"
+        "}",
+    ]
+    for selector, clave in rutas:
+        svg = ICONOS.get(clave)
+        if not svg:
+            continue
+        uri = _svg_data_uri(svg)
+        reglas.append(
+            f"[data-testid='stSidebarNav'] {selector}::before {{"
+            f"  -webkit-mask-image: url(\"{uri}\");"
+            f"  mask-image: url(\"{uri}\");"
+            f"}}"
+        )
+    return "<style>\n" + "\n".join(reglas) + "\n</style>"

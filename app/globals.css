@@ -133,6 +133,17 @@ section[data-testid='stSidebar'] > div[data-testid='stSidebarContent'] {
   display: none !important;
 }
 
+/* Quitar el divisor arrastrable (resize handle) del sidebar */
+[data-testid='stSidebarResizeHandle'],
+section[data-testid='stSidebar'] > div:not([data-testid='stSidebarContent']),
+section[data-testid='stSidebar'] [style*='col-resize'],
+section[data-testid='stSidebar'] + div[style*='col-resize'] {
+  display: none !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: none !important;
+}
+
 /* Navegación del sidebar */
 [data-testid='stSidebarNav'] {
   padding-top: 0 !important;
