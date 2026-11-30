@@ -48,6 +48,8 @@ if not rag_frag.exists() and (PUBLISHED / "gold_fragmentos.parquet").exists():
     pd.read_parquet(PUBLISHED / "gold_fragmentos.parquet").to_parquet(rag_frag, index=False)
 
 try:
+    from src.config import EXTERNOS
+    EXTERNOS.mkdir(parents=True, exist_ok=True)
     _cachear_subte()
     _cachear_verdes()
 except Exception as exc:
