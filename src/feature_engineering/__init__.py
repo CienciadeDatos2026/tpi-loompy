@@ -36,7 +36,12 @@ from src.feature_engineering.preprocessing import (
     fijar_columnas,
     matriz,
 )
-from src.feature_engineering.text import indicadores_texto, limpiar_html
+from src.feature_engineering.text import (
+    STOPWORDS_ES,
+    indicadores_texto,
+    limpiar_html,
+    normalizar_unicode,
+)
 
 __all__ = [
     "BITACORA",
@@ -45,6 +50,7 @@ __all__ = [
     "NUMERICAS",
     "OBJETIVO",
     "SERVICIO",
+    "STOPWORDS_ES",
     "ajustar_tabular",
     "cargar_bitacora",
     "comparable",
@@ -59,6 +65,7 @@ __all__ = [
     "main",
     "matriz",
     "metricas",
+    "normalizar_unicode",
     "registrar_experimento",
     "split_temporal",
 ]

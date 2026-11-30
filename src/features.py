@@ -11,12 +11,19 @@ from src.feature_engineering.preprocessing import (
     fijar_columnas,
     matriz,
 )
-from src.feature_engineering.text import _PATRONES_TEXTO, indicadores_texto, limpiar_html
+from src.feature_engineering.text import (
+    _PATRONES_TEXTO,
+    STOPWORDS_ES,
+    indicadores_texto,
+    limpiar_html,
+    normalizar_unicode,
+)
 
 __all__ = [
     "CATEGORICAS",
     "NUMERICAS",
     "OBJETIVO",
+    "STOPWORDS_ES",
     "_PATRONES_TEXTO",
     "_base",
     "_derivar_dominio",
@@ -26,5 +33,6 @@ __all__ = [
     "limpiar_html",
     "matriz",
     "metricas",
+    "normalizar_unicode",
     "split_temporal",
 ]
