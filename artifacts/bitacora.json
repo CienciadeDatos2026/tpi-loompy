@@ -254,5 +254,334 @@
       "mediana_error_pct": 0.07267491854466748,
       "n": 661
     }
-  ]
+  ],
+  "nlp": {
+    "corte_temporal": "2026-04-25",
+    "modelo_servido": "hgb_tfidf",
+    "usa_texto": true,
+    "embeddings": true,
+    "experimentos": [
+      {
+        "id": "tabular_sin_texto",
+        "hipotesis": "El modelo elegido en la entrega 2, sin leer título ni descripción.",
+        "decision": "referencia",
+        "mae": 146.50503248964026,
+        "mape": 0.05781986678221868,
+        "mediana_error_pct": 0.04619901230783377,
+        "n": 15025
+      },
+      {
+        "id": "tfidf_sin_limpiar_html",
+        "hipotesis": "El TF-IDF sobre el HTML crudo aporta aunque no se limpien etiquetas ni stop words.",
+        "decision": "descartado",
+        "comentario": "Baja ligeramente el error, pero depende de etiquetas HTML y ruido de plantilla. Se descarta frente al texto normalizado.",
+        "mae": 144.2622737238753,
+        "mape": 0.05674047200519824,
+        "mediana_error_pct": 0.045752399240232965,
+        "n": 15025
+      },
+      {
+        "id": "indicadores_handcrafted",
+        "hipotesis": "Indicadores léxicos de dominio (estado positivo/negativo, amenities, disposición) y longitud del aviso aportan señal sin vectorización.",
+        "decision": "medido",
+        "mae": 144.3403413733927,
+        "mape": 0.056566547057367474,
+        "mediana_error_pct": 0.045816108617744704,
+        "n": 15025
+      },
+      {
+        "id": "tfidf_limpio_e_indicadores",
+        "hipotesis": "Limpiar HTML, normalizar Unicode/abreviaturas, quitar stop words y combinar TF-IDF + LSI con indicadores handcrafted mejora la tasación.",
+        "decision": "elegido",
+        "mae": 142.2774446166756,
+        "mape": 0.05554061174793112,
+        "mediana_error_pct": 0.04534323431937544,
+        "n": 15025
+      },
+      {
+        "id": "stacking_tfidf_hgb",
+        "hipotesis": "Stacking de 2 niveles (Ridge out-of-fold sobre TF-IDF 1–2 gramas + handcrafted + LSI compacto -> HGB) captura el vocabulario completo sin diluir las features tabulares.",
+        "decision": "medido",
+        "mae": 143.16154232190132,
+        "mape": 0.056018906876726414,
+        "mediana_error_pct": 0.04549381839507145,
+        "n": 15025
+      },
+      {
+        "id": "embeddings_minilm",
+        "hipotesis": "Embeddings multilingües (MiniLM) comprimidos vía stacking Ridge capturan semántica que TF-IDF no ve.",
+        "decision": "medido_en_muestra",
+        "comentario": "Medido en las últimas 5000 captaciones de train y 1500 de test. En esa misma muestra: tabular MAE 157.9, stacking TF-IDF MAE 149.5, MiniLM MAE 149.3. No supera al enfoque clásico por >=1%: se evita su costo de RAM y latencia.",
+        "muestra_train": 5000,
+        "muestra_test": 1500,
+        "mae": 149.25871790978755,
+        "mape": 0.05894240651328741,
+        "mediana_error_pct": 0.04789372472716077,
+        "n": 1500
+      }
+    ],
+    "terminos_influyentes": {
+      "positivos": [
+        {
+          "termino": "patio cubierto",
+          "peso": 0.2746,
+          "efecto_pct": 31.61
+        },
+        {
+          "termino": "casa villa",
+          "peso": 0.2738,
+          "efecto_pct": 31.5
+        },
+        {
+          "termino": "terreno",
+          "peso": 0.2539,
+          "efecto_pct": 28.9
+        },
+        {
+          "termino": "toilette entrega",
+          "peso": 0.2451,
+          "efecto_pct": 27.77
+        },
+        {
+          "termino": "departamento tipo",
+          "peso": 0.2328,
+          "efecto_pct": 26.21
+        },
+        {
+          "termino": "terraza comun",
+          "peso": 0.2303,
+          "efecto_pct": 25.9
+        },
+        {
+          "termino": "casa lote",
+          "peso": 0.215,
+          "efecto_pct": 23.99
+        },
+        {
+          "termino": "nunez",
+          "peso": 0.2116,
+          "efecto_pct": 23.57
+        },
+        {
+          "termino": "caracteristicas expensas",
+          "peso": 0.2032,
+          "efecto_pct": 22.53
+        },
+        {
+          "termino": "casa superficie",
+          "peso": 0.1991,
+          "efecto_pct": 22.02
+        },
+        {
+          "termino": "patio terraza",
+          "peso": 0.1979,
+          "efecto_pct": 21.89
+        },
+        {
+          "termino": "expensas superficies",
+          "peso": 0.1954,
+          "efecto_pct": 21.58
+        },
+        {
+          "termino": "demas",
+          "peso": 0.1894,
+          "efecto_pct": 20.85
+        },
+        {
+          "termino": "tipo casa",
+          "peso": 0.1891,
+          "efecto_pct": 20.81
+        },
+        {
+          "termino": "lote propio",
+          "peso": 0.1865,
+          "efecto_pct": 20.51
+        }
+      ],
+      "negativos": [
+        {
+          "termino": "patio",
+          "peso": -0.8121,
+          "efecto_pct": -55.61
+        },
+        {
+          "termino": "terraza",
+          "peso": -0.7636,
+          "efecto_pct": -53.4
+        },
+        {
+          "termino": "gran patio",
+          "peso": -0.6578,
+          "efecto_pct": -48.2
+        },
+        {
+          "termino": "caracteristicas superficies",
+          "peso": -0.5676,
+          "efecto_pct": -43.31
+        },
+        {
+          "termino": "terraza propia",
+          "peso": -0.4995,
+          "efecto_pct": -39.32
+        },
+        {
+          "termino": "patios",
+          "peso": -0.4423,
+          "efecto_pct": -35.75
+        },
+        {
+          "termino": "baja contrafrente",
+          "peso": -0.388,
+          "efecto_pct": -32.16
+        },
+        {
+          "termino": "jardin",
+          "peso": -0.3838,
+          "efecto_pct": -31.87
+        },
+        {
+          "termino": "amplio patio",
+          "peso": -0.3829,
+          "efecto_pct": -31.81
+        },
+        {
+          "termino": "ambientes terraza",
+          "peso": -0.3388,
+          "efecto_pct": -28.74
+        },
+        {
+          "termino": "m2 terraza",
+          "peso": -0.3237,
+          "efecto_pct": -27.65
+        },
+        {
+          "termino": "lumiere",
+          "peso": -0.3134,
+          "efecto_pct": -26.9
+        },
+        {
+          "termino": "gran terraza",
+          "peso": -0.3056,
+          "efecto_pct": -26.33
+        },
+        {
+          "termino": "propia",
+          "peso": -0.3014,
+          "efecto_pct": -26.02
+        },
+        {
+          "termino": "espectacular",
+          "peso": -0.2999,
+          "efecto_pct": -25.91
+        }
+      ]
+    },
+    "error_por_barrio": [
+      {
+        "barrio": "Palermo",
+        "mae": 163.02780397241386,
+        "mape": 0.05219196934360948,
+        "mediana_error_pct": 0.04262539712963685,
+        "n": 2871
+      },
+      {
+        "barrio": "Villa Crespo",
+        "mae": 112.36461706432331,
+        "mape": 0.04867066840095223,
+        "mediana_error_pct": 0.04020932588092287,
+        "n": 1665
+      },
+      {
+        "barrio": "Almagro",
+        "mae": 119.776368920053,
+        "mape": 0.0496543913434614,
+        "mediana_error_pct": 0.043339196621761694,
+        "n": 1544
+      },
+      {
+        "barrio": "Belgrano",
+        "mae": 151.63268142059715,
+        "mape": 0.048062133952220434,
+        "mediana_error_pct": 0.03935245738225339,
+        "n": 1225
+      },
+      {
+        "barrio": "Caballito",
+        "mae": 135.42312486626523,
+        "mape": 0.05428340685771666,
+        "mediana_error_pct": 0.04576836097714048,
+        "n": 946
+      },
+      {
+        "barrio": "Recoleta",
+        "mae": 166.63789540567498,
+        "mape": 0.0550079060110789,
+        "mediana_error_pct": 0.045899780274074584,
+        "n": 791
+      },
+      {
+        "barrio": "Villa Urquiza",
+        "mae": 149.5590755878501,
+        "mape": 0.05428474679819837,
+        "mediana_error_pct": 0.0480379985505443,
+        "n": 559
+      },
+      {
+        "barrio": "Colegiales",
+        "mae": 126.99805140413584,
+        "mape": 0.05187007210344871,
+        "mediana_error_pct": 0.04072628664081502,
+        "n": 396
+      },
+      {
+        "barrio": "Nuñez",
+        "mae": 157.32249497446853,
+        "mape": 0.05189867064131123,
+        "mediana_error_pct": 0.04533009476825654,
+        "n": 396
+      },
+      {
+        "barrio": "Balvanera",
+        "mae": 101.24364737762812,
+        "mape": 0.051838303573534444,
+        "mediana_error_pct": 0.04418395649468947,
+        "n": 394
+      },
+      {
+        "barrio": "Barrio Norte",
+        "mae": 145.90244207566596,
+        "mape": 0.052207758916704074,
+        "mediana_error_pct": 0.0440081014060356,
+        "n": 377
+      },
+      {
+        "barrio": "Flores",
+        "mae": 115.1698980280725,
+        "mape": 0.05583190161960376,
+        "mediana_error_pct": 0.05251870947223505,
+        "n": 250
+      },
+      {
+        "barrio": "Villa del Parque",
+        "mae": 123.71442080337634,
+        "mape": 0.055260501093690066,
+        "mediana_error_pct": 0.04159426027082276,
+        "n": 206
+      },
+      {
+        "barrio": "Parque Centenario",
+        "mae": 111.15196019251945,
+        "mape": 0.0498543721383448,
+        "mediana_error_pct": 0.040933597026721155,
+        "n": 202
+      },
+      {
+        "barrio": "Saavedra",
+        "mae": 120.52395653456556,
+        "mape": 0.051409936971043596,
+        "mediana_error_pct": 0.04296246922613621,
+        "n": 200
+      }
+    ]
+  }
 }
