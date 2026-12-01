@@ -18,6 +18,9 @@
   background: var(--lp-bg) !important;
   color: var(--lp-primary) !important;
 }
+[data-testid="stMain"] {
+  overflow-anchor: none;
+}
 .block-container {
   max-width: 780px !important;
   padding-top: 1.4rem !important;

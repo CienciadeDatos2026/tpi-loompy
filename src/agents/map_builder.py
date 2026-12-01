@@ -297,8 +297,7 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
     maxZoom: 18,
     maxBounds: CABA_BOUNDS,
     maxBoundsViscosity: 1.0,
-    zoomControl: false,
-    preferCanvas: true
+    zoomControl: false
   }});
 
   L.control.zoom({{ position: 'bottomright' }}).addTo(map);
@@ -353,12 +352,34 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
     interactive: false
   }}).addTo(map);
 
-  // Recalcular tamaño cuando Streamlit termina de montar el iframe
+  // No recalcular en medio del vuelo: Leaflet deja la escala vieja y los íconos quedan enormes.
+  let animando = false;
+  function ajustarTamano() {{
+    if (!animando) map.invalidateSize(false);
+  }}
   const mapDiv = document.getElementById('map');
   if (window.ResizeObserver && mapDiv) {{
-    new ResizeObserver(() => map.invalidateSize(false)).observe(mapDiv);
+    new ResizeObserver(ajustarTamano).observe(mapDiv);
   }}
-  [120, 400, 950].forEach(ms => setTimeout(() => map.invalidateSize(false), ms));
+  [120, 480].forEach(ms => setTimeout(ajustarTamano, ms));
+
+  function metrosPorPixel(zoom, lat) {{
+    return 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, zoom);
+  }}
+
+  function punto(latlng, color, px) {{
+    const n = px || 12;
+    return L.marker(latlng, {{
+      icon: L.divIcon({{
+        className: '',
+        iconSize: [n, n],
+        iconAnchor: [n / 2, n / 2],
+        html: '<div style="width:' + n + 'px;height:' + n + 'px;border-radius:999px;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 3px rgba(51,51,51,.35)"></div>'
+      }})
+    }});
+  }}
+
+  map.on('moveend', function() {{ animando = false; }});
 
   const cardEl = document.getElementById('card');
   const legendEl = document.getElementById('legend');
@@ -377,25 +398,31 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
       `<div class="lp-sub">${{esc(SPEC.subtitulo)}}</div>` +
       priceHtml;
 
-    // Radio caminable 500m
-    L.circle([SPEC.lat, SPEC.lon], {{
-      radius: 500,
-      color: '#a72424',
-      weight: 1.3,
-      dashArray: '4 4',
-      fillColor: '#a72424',
-      fillOpacity: 0.06
-    }}).addTo(map);
+    const zoomFin = SPEC.zoom_destino || 15.2;
+    const lado = Math.min(map.getSize().x || 640, map.getSize().y || 386);
+    const radioM = Math.max(80, Math.min(280, lado * 0.16 * metrosPorPixel(zoomFin, SPEC.lat)));
+    // El círculo de Leaflet vive en un SVG que el zoom estira con CSS y recién
+    // redibuja al final: en el vuelo queda una mancha borrosa. Este anillo se
+    // mide en píxeles en cada frame, así el borde queda nítido todo el tiempo.
+    const anillo = document.createElement('div');
+    anillo.style.cssText = 'position:absolute;box-sizing:border-box;border:1.3px dashed #a72424;border-radius:50%;background:rgba(167,36,36,0.06);pointer-events:none;z-index:450;';
+    map.getContainer().appendChild(anillo);
+    function colocarAnillo() {{
+      const centro = map.latLngToContainerPoint([SPEC.lat, SPEC.lon]);
+      const px = Math.max(4, radioM / metrosPorPixel(map.getZoom(), SPEC.lat));
+      anillo.style.width = (px * 2) + 'px';
+      anillo.style.height = (px * 2) + 'px';
+      anillo.style.left = centro.x + 'px';
+      anillo.style.top = centro.y + 'px';
+      anillo.style.marginLeft = (-px) + 'px';
+      anillo.style.marginTop = (-px) + 'px';
+    }}
+    colocarAnillo();
+    map.on('zoom move zoomend moveend', colocarAnillo);
 
     // Comparables cercanos de Gold
     (SPEC.comparables || []).forEach(comp => {{
-      const m = L.circleMarker([comp.lat, comp.lon], {{
-        radius: 5.5,
-        color: '#ffffff',
-        weight: 1.5,
-        fillColor: '#1f4b82',
-        fillOpacity: 0.88
-      }}).addTo(map);
+      const m = punto([comp.lat, comp.lon], '#1f4b82', 11).addTo(map);
       const amb = comp.ambientes ? `${{comp.ambientes}} amb · ` : '';
       const m2 = comp.metros ? `${{Math.round(comp.metros)}} m²` : '';
       m.bindPopup(
@@ -414,26 +441,14 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
         dashArray: '3 5',
         opacity: 0.8
       }}).addTo(map);
-      L.circleMarker([SPEC.subte.lat, SPEC.subte.lon], {{
-        radius: 6,
-        color: '#ffffff',
-        weight: 1.5,
-        fillColor: '#d97706',
-        fillOpacity: 0.95
-      }}).addTo(map).bindPopup(
+      punto([SPEC.subte.lat, SPEC.subte.lon], '#d97706', 12).addTo(map).bindPopup(
         `<strong>Subte ${{esc(SPEC.subte.nombre)}}</strong><br/>A ${{SPEC.subte.dist_m}} m`
       );
     }}
 
     // POI: Espacio verde más cercano
     if (SPEC.verde && SPEC.verde.lat && SPEC.verde.lon) {{
-      L.circleMarker([SPEC.verde.lat, SPEC.verde.lon], {{
-        radius: 6,
-        color: '#ffffff',
-        weight: 1.5,
-        fillColor: '#2f6b45',
-        fillOpacity: 0.92
-      }}).addTo(map).bindPopup(
+      punto([SPEC.verde.lat, SPEC.verde.lon], '#2f6b45', 12).addTo(map).bindPopup(
         `<strong>${{esc(SPEC.verde.nombre)}}</strong><br/>A ${{SPEC.verde.dist_m}} m`
       );
     }}
@@ -462,7 +477,8 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
     legendEl.innerHTML = legItems.join('');
 
     targetAction = function() {{
-      map.invalidateSize(false);
+      ajustarTamano();
+      animando = true;
       map.flyTo([SPEC.lat, SPEC.lon], SPEC.zoom_destino || 15.2, {{
         duration: 1.85,
         easeLinearity: 0.25
@@ -483,28 +499,23 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
 
     barrios.forEach(b => {{
       latlngs.push([b.lat, b.lon]);
-      let radio = 10;
+      let px = 12;
       if (b.valor !== null && vmax > vmin) {{
-        radio = 8 + ((b.valor - vmin) / (vmax - vmin)) * 12;
+        px = Math.round(11 + ((b.valor - vmin) / (vmax - vmin)) * 6);
       }}
       const filasDetalle = Object.entries(b.detalle || {{}})
         .slice(0, 4)
         .map(([k, v]) => `${{esc(k)}}: <strong>${{esc(typeof v === 'number' ? Number(v).toLocaleString('es-AR', {{maximumFractionDigits: 2}}) : v)}}</strong>`)
         .join('<br/>');
-      L.circleMarker([b.lat, b.lon], {{
-        radius: radio,
-        color: '#a72424',
-        weight: 1.6,
-        fillColor: '#a72424',
-        fillOpacity: 0.36
-      }}).addTo(map).bindPopup(`<strong>${{esc(b.barrio)}}</strong><br/>${{filasDetalle}}`);
+      punto([b.lat, b.lon], '#a72424', px).addTo(map).bindPopup(`<strong>${{esc(b.barrio)}}</strong><br/>${{filasDetalle}}`);
     }});
 
     legendEl.innerHTML =
       `<span class="lp-leg-item"><span class="lp-dot" style="background:#a72424"></span>${{barrios.length}} barrio(s) de CABA</span>`;
 
     targetAction = function() {{
-      map.invalidateSize(false);
+      ajustarTamano();
+      animando = true;
       if (latlngs.length === 1) {{
         map.flyTo(latlngs[0], 14.3, {{ duration: 1.7, easeLinearity: 0.25 }});
       }} else if (latlngs.length > 1) {{
@@ -514,6 +525,8 @@ def construir_html_mapa(spec: dict[str, Any], altura_px: int = 380) -> str:
           paddingTopLeft: [245, 75],
           paddingBottomRight: [35, 45]
         }});
+      }} else {{
+        animando = false;
       }}
     }};
   }}

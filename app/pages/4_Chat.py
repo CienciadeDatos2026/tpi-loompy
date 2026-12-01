@@ -114,37 +114,44 @@ def _sin_id_fragmento(texto: str) -> str:
     return _ID_FRAGMENTO.sub("", texto or "")
 
 
-def _bajar_al_mensaje() -> None:
-    """Lleva la vista al mensaje que acaba de entrar, aunque el usuario estuviera arriba."""
+def _bajar_al_mensaje(cantidad: int) -> None:
+    """Baja una sola vez hasta el mensaje recién enviado. No deja el scroll clavado."""
     st.html(
-        """
+        f"""
         <div id="cl-ancla-nuevo"></div>
         <script>
-        (function () {
-          const ir = (suave) => {
-            const nodo = document.getElementById("cl-ancla-nuevo");
-            if (!nodo) return;
-            const main = document.querySelector('[data-testid="stMain"]');
-            const destino = Math.max(
-              0,
-              (main
-                ? nodo.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
-                : nodo.getBoundingClientRect().top + window.scrollY) - 12
-            );
-            const caja = main || document.scrollingElement || document.documentElement;
-            caja.scrollTo({top: destino, behavior: suave ? "smooth" : "auto"});
-          };
-          ir(false);
-          requestAnimationFrame(() => ir(true));
-          [120, 400, 900].forEach((ms) => setTimeout(() => ir(true), ms));
-        })();
+        (function () {{
+          const marca = {int(cantidad)};
+          const inicio = performance.now();
+          const ir = () => {{
+            const caja = document.querySelector('[data-testid="stMain"]');
+            const msgs = document.querySelectorAll('[data-testid="stChatMessage"]');
+            if ((!caja || msgs.length < marca) && performance.now() - inicio < 3000) {{
+              requestAnimationFrame(ir);
+              return;
+            }}
+            if (!caja || msgs.length < marca) return;
+            const ultimo = msgs[marca - 1];
+            const cajaRect = caja.getBoundingClientRect();
+            const rect = ultimo.getBoundingClientRect();
+            const yaVisible = rect.bottom <= cajaRect.bottom - 2 && rect.top >= cajaRect.top;
+            if (yaVisible) return;
+            const top = rect.bottom - cajaRect.top + caja.scrollTop;
+            const destino = top - caja.clientHeight + 28;
+            const maximo = caja.scrollHeight - caja.clientHeight;
+            caja.scrollTop = Math.max(0, Math.min(destino, maximo - 4));
+          }};
+          requestAnimationFrame(ir);
+        }})();
         </script>
         """,
         unsafe_allow_javascript=True,
     )
 
 
+@st.fragment
 def _render_opciones() -> None:
+    elegida = None
     for inicio in range(0, len(OPCIONES), 2):
         fila = OPCIONES[inicio : inicio + 2]
         columnas = st.columns(2, gap="small")
@@ -158,8 +165,10 @@ def _render_opciones() -> None:
                     unsafe_allow_html=True,
                 )
                 if st.button(opcion["pregunta"], key=f"cl_seed_{idx}", width="stretch"):
-                    st.session_state["pendiente"] = opcion["pregunta"]
-                    st.rerun()
+                    elegida = opcion["pregunta"]
+    if elegida:
+        st.session_state["pendiente"] = elegida
+        st.rerun(scope="app")
 
 
 def _stream_markdown(texto: str):
@@ -394,15 +403,20 @@ if st.session_state["chat"] or conteo_lp.get("tasaciones", 0) > 0 or conteo_lp.g
         st.markdown(f"<div class='claude-brand'>{''.join(pills_bar)}</div>", unsafe_allow_html=True)
     with col_new:
         if st.session_state["chat"]:
-            if st.button("+ Nuevo chat", width="stretch"):
+            if st.button("+ Nuevo chat", key="nuevo_chat", width="stretch"):
                 st.session_state["chat"] = []
                 st.session_state["contexto_inmueble"] = {}
                 st.session_state.pop("pendiente", None)
+                st.session_state.pop("generar", None)
+                st.session_state.pop("fase_chat", None)
                 st.rerun()
+        else:
+            st.empty()
 
-# Estado vacío
+# El hueco del título siempre existe, así las tarjetas no cambian de lugar al empezar el chat.
+hueco_hero = st.empty()
 if not st.session_state["chat"]:
-    st.markdown(
+    hueco_hero.markdown(
         "<div class='claude-hero'>"
         "  <h1>Buenos días.</h1>"
         "  <p>Tasá una captación en CABA con mapa animado, consultá el histórico Gold con SQL, revisá el manual o generá un informe para el propietario.</p>"
@@ -411,6 +425,19 @@ if not st.session_state["chat"]:
     )
 
 _render_opciones()
+
+pregunta = st.chat_input("¿Qué captación o consulta de CABA querés analizar?")
+if st.session_state.get("pendiente"):
+    pregunta = st.session_state.pop("pendiente")
+
+if pregunta and st.session_state.get("fase_chat") is None:
+    st.session_state["generar"] = {
+        "pregunta": pregunta,
+        "historial": list(st.session_state["chat"]),
+    }
+    st.session_state["chat"].append({"rol": "asesor", "texto": pregunta})
+    st.session_state["bajar"] = len(st.session_state["chat"])
+    st.session_state["fase_chat"] = "pintar"
 
 if st.session_state["chat"]:
     for idx_msg, mensaje in enumerate(st.session_state["chat"]):
@@ -434,18 +461,22 @@ if st.session_state["chat"]:
                     unsafe_allow_html=True,
                 )
 
-# Entrada flotante
-pregunta = st.chat_input("¿Qué captación o consulta de CABA querés analizar?")
-if st.session_state.get("pendiente"):
-    pregunta = st.session_state.pop("pendiente")
+if st.session_state.get("bajar") and st.session_state.get("fase_chat") in {"pintar", "agente"}:
+    _bajar_al_mensaje(st.session_state["bajar"])
 
-if pregunta:
-    historial_previo = list(st.session_state["chat"])
-    st.session_state["chat"].append({"rol": "asesor", "texto": pregunta})
-    _bajar_al_mensaje()
-    with st.chat_message("user", avatar=":material/person:"):
-        st.markdown(pregunta)
+if st.session_state.get("fase_chat") == "pintar":
+    st.session_state["fase_chat"] = "agente"
+    st.rerun()
 
+generar = None
+if st.session_state.get("fase_chat") == "agente":
+    st.session_state["fase_chat"] = None
+    st.session_state.pop("bajar", None)
+    generar = st.session_state.pop("generar", None)
+
+if generar:
+    historial_previo = generar["historial"]
+    pregunta = generar["pregunta"]
     with st.chat_message("assistant", avatar=":material/auto_awesome:"):
         contador = {"n": 0}
         with st.status("Analizando consulta…", expanded=True) as estado_live:
@@ -503,3 +534,4 @@ if pregunta:
             ),
             unsafe_allow_html=True,
         )
+    st.rerun()
